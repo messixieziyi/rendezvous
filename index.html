@@ -24,7 +24,7 @@
   fetches PROD_API_BASE, script-src admits nothing but the hashed script, and a loopback origin can only reach the
   visitor's own machine, so it is no channel to send anything off it.
 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gTWarplCxqTTN8IuRbB07s+CrBrYOkyV0ZWAVKBZbr8='; style-src 'sha256-xjiByE8L9TiQ2Tlk/SmWajddT1sUQiC+j5+U04/kv74='; font-src 'self'; img-src data:; connect-src https://zufosnvjijhqeepvawhi.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-s2vtmLfYoq/qRm7sIpc894ZvaRwMKTpEHEvdbeM+tjM='; style-src 'sha256-zVr1zQpzeh9RTvJE4p4c+0V8I4rsCfkuoCOFyQLUtRM='; font-src 'self'; img-src data:; connect-src https://zufosnvjijhqeepvawhi.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -226,6 +226,7 @@ details.more.email-more { margin-top: 2px; }
 .backrow .i { width: 14px; height: 14px; }
 .aside { margin: 22px auto 0; max-width: 24rem; font-size: var(--fs-sm); line-height: 1.55; color: var(--text-3); text-wrap: balance; }
 .aside + .aside { margin-top: 10px; }
+#rooms-entry[hidden] + .aside { margin-top: 22px; }
 /* Shown once the sign-up form is in use: they matter only to someone about to create an account. */
 #hero:not(.engaged) .on-engage { display: none; }
 
@@ -331,6 +332,73 @@ details.more .prompt { margin: 10px 0 0; }
 .done-more details.more > div { margin-left: 0; text-align: left; }
 #done-view .aside { margin-top: 18px; }
 
+/* ---------- my rooms: one read-only picture of a room ---------- */
+.rv { max-width: 640px; text-align: left; }
+.rv.say { text-align: center; }
+.rv.say .backrow { text-align: left; }
+.rv.one h1 { font-size: var(--fs-base); line-height: 1.4; letter-spacing: -.01em; font-weight: 500; color: var(--text-2); text-wrap: wrap; }
+.rv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 8px 0 0; font-size: var(--fs-sm); color: var(--text-3); }
+.rv-bar p { margin: 0; }
+.rv-bar p:empty { display: none; }
+.rv-bar .link.quiet { margin-left: auto; }
+.rv.say .rv-bar { flex-direction: column; gap: 18px; margin-top: 16px; font-size: var(--fs-base); line-height: 1.55; color: var(--text-2); }
+.rv.say .rv-bar .link.quiet { margin: 0; font-size: var(--fs-md); color: var(--text); text-decoration: underline; text-decoration-color: var(--line-3); }
+/* Text other people wrote: kept in its own box and its own direction, never able to widen or overlap the page. */
+.theirs { display: block; overflow: hidden; overflow-wrap: anywhere; unicode-bidi: isolate; }
+.rv-now { margin: 26px 0 30px; }
+.rv-now > p:first-child { position: relative; margin: 0; padding-left: 26px; font-size: var(--fs-h2); line-height: 1.14; letter-spacing: -.034em; font-weight: 560; text-wrap: balance; }
+.rv-now.long > p:first-child { font-size: var(--fs-lg); line-height: 1.3; letter-spacing: -.022em; }
+.rv-now > p:first-child::before { content: ""; position: absolute; left: 1px; top: calc(.57em - 5px); width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--text-3); }
+.rv-now.long > p:first-child::before { top: calc(.65em - 5px); }
+.rv-now.waiting > p:first-child::before { border-color: var(--accent); }
+.rv-now.decided > p:first-child::before { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.rv-fine { margin: 10px 0 0; font-size: var(--fs-sm); line-height: 1.55; color: var(--text-3); }
+.rv-lead { margin: 18px 0 0; padding: 14px 16px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--panel); font-size: var(--fs-md); line-height: 1.55; }
+.rv-now.decided .rv-lead { border-color: var(--accent-line); background: var(--accent-soft); }
+.rv-lead p { margin: 0; color: var(--text-2); }
+.rv-lead .theirs { font-size: var(--fs-base); font-weight: 550; color: var(--text); }
+.rv-sec { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px 20px; padding: 20px 0; border-top: 1px solid var(--line); font-size: var(--fs-md); line-height: 1.55; color: var(--text-2); }
+.rv-sec h2 { margin: 0; font: 500 var(--fs-xs)/1.8 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+.rv-sec p { margin: 0; }
+.rv-sec p.rv-fine { margin-top: 10px; }
+.rv-sec p.rv-also { margin-top: 18px; }
+.rv-sec .rv-big { font-size: var(--fs-base); font-weight: 550; color: var(--text); }
+.rv-sec .rv-big::first-letter { text-transform: uppercase; }
+.rv-list { margin: 0; padding: 0; list-style: none; }
+.rv-list > li + li { margin-top: 18px; }
+.rv-sec p + .rv-list { margin-top: 14px; }
+.rv-list + .link { margin-top: 12px; }
+.rv-when { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 14px; color: var(--text); font-weight: 500; }
+.rv-when span { font-weight: 400; font-size: var(--fs-sm); color: var(--text-3); }
+.rv-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0 10px; margin: 8px 0 0; }
+.rv-row:first-child { margin-top: 0; }
+.rv-k { padding-top: 2px; font-size: var(--fs-sm); color: var(--text-3); }
+.rv-names { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; min-width: 0; }
+.rv-name { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 100%; min-height: 24px; padding: 1px 9px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--panel); font-size: var(--fs-sm); line-height: 1.45; color: var(--text); overflow: hidden; }
+.rv-name bdi { min-width: 0; overflow-wrap: anywhere; }
+.rv-tag { flex: none; font: 500 var(--fs-xs)/1 var(--mono); color: var(--accent-text); }
+.rv-plan-t { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; color: var(--text); font-size: var(--fs-ui); font-weight: 550; }
+.rv-plan-t .rv-tag { padding-top: 6px; }
+.rv-by { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; max-width: 100%; font-size: var(--fs-sm); color: var(--text-3); }
+.rv-said { padding-left: 14px; border-left: 2px solid var(--line-2); }
+.rv-said .theirs { color: var(--text); white-space: pre-line; }
+.rv-said .rv-by { display: flex; margin-top: 8px; }
+.rv-plan .rv-said { margin-top: 10px; }
+.rv-plan .rv-said .theirs { color: var(--text-2); }
+.rv-prefs > li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 14px; }
+.rv-prefs > li + li { margin-top: 8px; }
+.rv-prefs .theirs { color: var(--text); }
+.rv-room { display: block; width: 100%; padding: 16px 18px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--panel); text-align: left; cursor: pointer; transition: background-color .15s, border-color .15s; }
+.rv-room:hover { background: var(--raise); border-color: var(--line-3); }
+.rv-rooms { margin-top: 26px; }
+.rv-rooms > li + li { margin-top: 10px; }
+.rv-room .theirs { font-size: var(--fs-base); font-weight: 550; line-height: 1.35; }
+.rv-room-now, .rv-room-meta { display: block; margin-top: 4px; font-size: var(--fs-sm); line-height: 1.5; color: var(--text-3); }
+.rv-room-now { font-size: var(--fs-md); color: var(--text-2); }
+.rv-room.over .theirs { color: var(--text-2); }
+.rv > .aside { max-width: none; margin-top: 26px; text-wrap: wrap; }
+.rv.say > .aside { display: none; }
+
 /* ---------- dialogs ---------- */
 dialog { width: min(540px, calc(100vw - 32px)); max-height: calc(100vh - 64px); padding: 0; border: 1px solid var(--line-2); border-radius: 16px; background: var(--dialog); color: var(--text); box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .8); }
 dialog[open] { animation: enter .35s var(--ease) both; }
@@ -364,6 +432,7 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
   .status { grid-template-columns: minmax(0, 1fr); }
   .status-act { margin: 12px 0 0 26px; }
   .dlg { padding: 24px 20px 22px; }
+  .rv-sec { grid-template-columns: minmax(0, 1fr); }
 }
 @media (pointer: coarse) {
   .btn, .input { min-height: 48px; }
@@ -376,13 +445,15 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
 }
 @media (forced-colors: active) {
   .grad, .room, .url.reveal .url-token { color: CanvasText; background: none; -webkit-background-clip: border-box; background-clip: border-box; }
-  .btn.primary, .btn.small, .tab, .secret, .linkbox, .prompt, .pic-t, .pic-plan, .pic-room, .pic-av { border: 1px solid CanvasText; }
+  .btn.primary, .btn.small, .tab, .secret, .linkbox, .prompt, .pic-t, .pic-plan, .pic-room, .pic-av, .rv-name, .rv-room, .rv-lead { border: 1px solid CanvasText; }
   .pic-wires path { stroke: CanvasText; }
   .dots li { forced-color-adjust: none; border-color: CanvasText; background: Canvas; }
   .dots li.done { background: CanvasText; }
   .dots li[aria-current="step"] { background: Highlight; border-color: Highlight; }
   .tab[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
   .status-row.done .tk { forced-color-adjust: none; background: CanvasText; border-color: CanvasText; color: Canvas; }
+  .rv-now > p:first-child::before { forced-color-adjust: none; border-color: CanvasText; }
+  .rv-now.decided > p:first-child::before { background: CanvasText; }
 }
 </style>
 </head>
@@ -470,7 +541,7 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
         </form>
       </div>
 
-      <p class="aside" id="returning-entry" hidden>Already have your link? <button type="button" class="link" id="existing-connect-btn">Show me how to connect my AI</button></p>
+      <p class="aside" id="returning-entry" hidden>Already have your link? <button type="button" class="link" id="existing-connect-btn">Show me how to connect my AI</button> or <button type="button" class="link" id="existing-rooms-btn">see my rooms</button></p>
       <p class="aside on-engage" id="existing-user" hidden>Already signed up, maybe on your phone? Don't create a second account: it would leave an extra you in the room who never posts.</p>
       <p class="aside on-engage" id="needs">You'll need an AI app that can add a custom connector. Easiest on a computer.</p>
     </section>
@@ -587,6 +658,7 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
       <div class="done-more">
         <details class="more" id="more-ask"><summary>More things to ask</summary><div class="prompt"><p id="prompt-1"></p><div class="prompt-foot"><span class="tag" aria-hidden="true">Prompt</span><button type="button" class="btn small" data-copy="prompt-1" data-copy-name="the prompt" aria-describedby="prompt-1"><svg class="i ico-copy" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg><svg class="i ico-ok" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span class="label">Copy</span></button></div></div></details>
       </div>
+      <p class="aside"><button type="button" class="link quiet" id="done-rooms">See my rooms</button></p>
       <p class="aside"><button type="button" class="link quiet" id="back-steps">See the setup steps again</button></p>
     </section>
 
@@ -604,7 +676,21 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
         </div>
         <button type="submit" class="btn primary block" id="saved-link-fill">Fill in the steps</button>
       </form>
+      <p class="aside" id="rooms-entry">Just want to look? <button type="button" class="link" id="returning-rooms">See my rooms</button><br><span id="rooms-privacy">Your link goes only to Rendezvous and isn't saved.</span></p>
       <p class="aside" id="danger-returning">Your link works like a password. Don't paste it into group chats.</p>
+    </section>
+
+    <!-- my rooms: read-only, filled by the script (POST /api/rooms) -->
+    <section class="view step rv say" id="rooms-view" aria-labelledby="rooms-title" hidden>
+      <p class="backrow"><button type="button" class="link quiet" id="rooms-back"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-back"/></svg><span id="rooms-back-label">Back</span></button></p>
+      <h1 id="rooms-title" tabindex="-1">Opening your rooms</h1>
+      <div class="rv-bar">
+        <p id="rooms-meta"></p>
+        <p id="rooms-updated"></p>
+        <button type="button" class="link quiet" id="rooms-refresh" hidden>Refresh</button>
+      </div>
+      <div id="rooms-body"></div>
+      <p class="aside" id="rooms-fine">Read-only: to add or change something, ask your AI. Quoted text and names were written by people in your rooms.</p>
     </section>
   </main>
 
@@ -642,7 +728,7 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
     <ul>
       <li><b>Your AI shares only what you approve.</b> It shows you what it will post before it posts.</li>
       <li><b>Your link is your key.</b> There's no password; the link works like one. Keep it out of group chats and shared documents.</li>
-      <li><b>No cookies, no trackers.</b> This page doesn't save anything in your browser.</li>
+      <li><b>No cookies, no trackers.</b> This page saves nothing about you in your browser.</li>
     </ul>
   </div>
 </dialog>
@@ -731,6 +817,7 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
   const existingUser = $("existing-user");
   const returningEntry = $("returning-entry");
   const existingConnectBtn = $("existing-connect-btn");
+  const existingRoomsBtn = $("existing-rooms-btn");
   const handoff = $("handoff");
   const handoffBtn = $("handoff-btn");
   const handoffLabel = $("handoff-label");
@@ -750,18 +837,22 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
   const submitBtn = /** @type {HTMLButtonElement} */ ($("submit-btn"));
   const submitLabel = $("submit-label");
   // The views of the one stage (showView switches between them): sign-up, save your link, connect your AI, connected,
-  // and the returning view where someone pastes the link they saved.
+  // the returning view where someone pastes the link they saved, and the read-only view of their rooms.
   const hero = $("hero");
   const success = $("success");
   const connectView = $("connect-view");
   const doneView = $("done-view");
   const returningView = $("returning-view");
+  const roomsView = $("rooms-view");
   const progress = $("progress");
   const connectBack = $("connect-back");
+  const returningTitle = $("returning-title");
   const returningRoom = $("returning-room");
   const savedLinkForm = $("saved-link-form");
   const savedLink = /** @type {HTMLInputElement} */ ($("saved-link"));
+  const savedLinkHint = $("saved-link-hint");
   const savedLinkError = $("saved-link-error");
+  const savedLinkFill = $("saved-link-fill");
   const joinedLine = $("joined-line");
   const mcpUrlEl = $("mcp-url");
   const continueBtn = $("continue");
@@ -789,6 +880,7 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
   const DEFAULT_LEDE = lede.textContent || "";
   const INVITE_LEDE = "Your AI brings what you want to the plan, and shares only what you approve.";
   const DEFAULT_TITLE = document.title;
+  const FILL_HINT = savedLinkHint.textContent;
 
   /** Invite code sent with signup; null means plain signup without joining a room. */
   let inviteCode = /** @type {string | null} */ (null);
@@ -802,12 +894,14 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
   let cursorHref = "";
   /** The connect card on show: "fresh" after a sign-up here, "returning" from "Show me how to connect my AI". */
   let connectMode = /** @type {"fresh" | "returning" | null} */ (null);
+  /** The returning view was opened with "see my rooms": the pasted link opens them instead of filling in the steps. */
+  let forRooms = false;
   /** Where the returning-view entry belongs on the sign-up view (see placeConnectEntry); Back puts it there again. */
   let entryWhere = /** @type {"invite" | "plain" | "none"} */ ("none");
   /** What Back restores: the sign-up view's title and scroll position. */
   let beforeReturning = { title: DEFAULT_TITLE, y: 0 };
   /** The view on show (see showView). */
-  let view = /** @type {"signup" | "save" | "connect" | "done" | "returning"} */ ("signup");
+  let view = /** @type {"signup" | "save" | "connect" | "done" | "returning" | "rooms"} */ ("signup");
   /** The connected view has been offered once; after that "See the setup steps again" stays where it is put. */
   let shownDone = false;
 
@@ -820,9 +914,9 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
     setTimeout(() => { region.textContent = message; }, 60);
   }
 
-  /** @param {string} s @param {number} max */
+  /** At most `max` UTF-16 units of `s`, never half of a character that takes two (an emoji). @param {string} s @param {number} max */
   function clip(s, max) {
-    return s.length > max ? s.slice(0, max - 1) + "…" : s;
+    return s.length > max ? s.slice(0, max - 1).replace(/[\uD800-\uDBFF]$/, "") + "…" : s;
   }
 
   /**
@@ -944,15 +1038,41 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
   }
 
   /**
-   * One instant as "Fri, Jan 15, 6:00 PM" in the zone `tz` ("" means this browser's).
+   * The time zone to write the instant `ms` in for someone in `tz`: `tz` itself, or the fixed offset that a place moved to
+   * when its clock rules changed in 2026. A browser with older data does not know these changes, and showed a plan one
+   * hour off from what the reader's AI said. The server has the same list (solver.ts NEW_RULES). Pure.
+   * @param {string} tz
+   * @param {number} ms
+   */
+  function zoneAt(tz, ms) {
+    /** The zone to use, from when and until when. "Etc/GMT+7" is UTC-07:00. @type {Map<string, [string, number, number]>} */
+    const rules = new Map([
+      ["America/Vancouver", ["Etc/GMT+7", Date.UTC(2026, 10, 1, 9), Infinity]],
+      ["America/Edmonton", ["Etc/GMT+6", Date.UTC(2026, 10, 1, 8), Infinity]],
+      ["America/Yellowknife", ["Etc/GMT+6", Date.UTC(2026, 10, 1, 8), Infinity]],
+      ["America/Inuvik", ["Etc/GMT+6", Date.UTC(2026, 10, 1, 8), Infinity]],
+      ["America/Winnipeg", ["Etc/GMT+5", Date.UTC(2026, 10, 1, 7), Infinity]],
+      ["America/Havana", ["Etc/GMT+4", Date.UTC(2026, 10, 1, 5), Date.UTC(2027, 10, 7, 5)]],
+      ["Africa/Casablanca", ["UTC", Date.UTC(2026, 8, 20, 1), Infinity]],
+      ["Africa/El_Aaiun", ["UTC", Date.UTC(2026, 8, 20, 1), Infinity]],
+    ]);
+    const rule = rules.get(tz);
+    return rule && ms >= rule[1] && ms < rule[2] ? rule[0] : tz;
+  }
+
+  /**
+   * One instant as "Fri, Jan 15, 6:00 PM" in the zone `tz` ("" means this browser's), with `year` "Fri, Jan 15, 2027, 6:00 PM".
    * @param {string} iso
    * @param {string} tz
    * @param {string} [locale]
+   * @param {boolean} [year]
    */
-  function formatWhen(iso, tz, locale) {
+  function formatWhen(iso, tz, locale, year) {
+    const at = new Date(iso);
     return new Intl.DateTimeFormat(locale, {
-      weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: tz || undefined,
-    }).format(new Date(iso));
+      weekday: "short", year: year ? "numeric" : undefined, month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+      timeZone: zoneAt(tz, at.getTime()) || undefined,
+    }).format(at);
   }
 
   /**
@@ -1188,11 +1308,11 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
   // ---------- invite state ----------
 
   /**
-   * The way back in for someone who already has a link: "Already have your link? Show me how to connect my AI", under
-   * the form on every sign-up view, plain or invite, except while an invite is being checked ("none"). On any page
-   * opened from an invite link ("invite": valid, dead or couldn't be checked) the second-account warning,
-   * #existing-user, comes with it: shown once the form is in use (#hero.engaged), when someone is about to make an
-   * account. While a connect view is up, the place is only remembered (Back shows it).
+   * The way back in for someone who already has a link: "Already have your link? Show me how to connect my AI or see
+   * my rooms", under the form on every sign-up view, plain or invite, except while an invite is being checked
+   * ("none"). On any page opened from an invite link ("invite": valid, dead or couldn't be checked) the second-account
+   * warning, #existing-user, comes with it: shown once the form is in use (#hero.engaged), when someone is about to
+   * make an account. While a connect view is up, the place is only remembered (Back shows it).
    * @param {"invite" | "plain" | "none"} where
    */
   function placeConnectEntry(where) {
@@ -1431,9 +1551,13 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
     const body = { display_name: values.name, email: values.email };
     if (code) body.invite_code = code;
     try {
-      const { status, data } = await api("/api/signup", {
+      // Supabase reads the region from the query and starts the function next to the database: the server doesn't hand a
+      // sign-up over to there (region.ts), and from Asia one took about 4.7 s. Only on this request: API_BASE is also the
+      // start of a personal link. As text/plain, the browser sends it without a CORS preflight. The server reads neither
+      // the query nor the type (tests/app_signup_test.ts).
+      const { status, data } = await api("/api/signup?forceFunctionRegion=us-east-1", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "text/plain;charset=UTF-8" },
         body: JSON.stringify(body),
       }, SIGNUP_TIMEOUT_MS);
       const err = data && typeof data.error === "string" ? clip(data.error, 300) : "";
@@ -1618,9 +1742,10 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
    * After a sign-up here ("fresh"): the save view, with the once-shown URL, its warnings and the beforeunload guard;
    * the steps, the checklist and the prompts are filled for the views that follow. "returning": for someone who
    * already has a link (mcpUrl is null). There is no URL to show or lose; they paste their saved link and
-   * fillFromSavedLink puts it into the steps without sending it anywhere.
+   * fillFromSavedLink puts it into the steps without sending it anywhere. With `rooms`, the same view asks for the link
+   * to open their rooms (openPastedRooms), and says so.
    * @param {string | null} mcpUrl
-   * @param {{ mode: "fresh" | "returning", roomTitle: string | null, roomId: string | null }} opts
+   * @param {{ mode: "fresh" | "returning", rooms?: boolean, roomTitle: string | null, roomId: string | null }} opts
    */
   function renderConnect(mcpUrl, opts) {
     const returning = opts.mode === "returning";
@@ -1635,14 +1760,19 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
     if (returning) {
       savedLink.value = "";
       setFieldError(savedLink, savedLinkError, "");
+      forRooms = opts.rooms === true;
+      returningTitle.textContent = forRooms ? "See my rooms" : "Connect your AI";
+      savedLinkHint.textContent = forRooms ? $("rooms-privacy").textContent : FILL_HINT;
+      savedLinkFill.textContent = forRooms ? "See my rooms" : "Fill in the steps";
+      $("rooms-entry").hidden = forRooms;
       returningRoom.textContent = opts.roomTitle
         ? "For “" + opts.roomTitle + "”: once your AI is connected, the first prompt has it join the room for you."
         : "";
       returningRoom.hidden = !opts.roomTitle;
       renderPrompts(returningPrompts(inviteCode, location.origin + location.pathname));
-      document.title = "Connect your AI · Rendezvous";
+      document.title = (forRooms ? "See my rooms" : "Connect your AI") + " · Rendezvous";
       showView("returning");
-      announce("Paste your saved link to fill in the steps for your AI.");
+      announce(forRooms ? "Paste your saved link to see your rooms." : "Paste your saved link to fill in the steps for your AI.");
       return;
     }
     if (!mcpUrl) return; // a fresh view always has the URL from /api/signup
@@ -1687,7 +1817,9 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
     const value = savedLink.value.trim();
     const path = mcpPathOf(value, API_BASE);
     if (!path) {
-      setFieldError(savedLink, savedLinkError, "That doesn't look like a Rendezvous link from this site. It starts with " + API_BASE + "/mcp/.");
+      setFieldError(savedLink, savedLinkError, /[?&]invite=/.test(value)
+        ? "That's an invite link. Paste the personal link you saved when you signed up."
+        : "That doesn't look like a Rendezvous link from this site. It starts with " + API_BASE + "/mcp/.");
       savedLink.focus();
       announce(savedLinkError.textContent || "", true);
       return;
@@ -1752,10 +1884,15 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
     if (busy || done || connectMode) return;
     renderConnect(null, { mode: "returning", roomTitle: inviteRoomTitle, roomId: null });
   });
+  existingRoomsBtn.addEventListener("click", () => {
+    if (busy || done || connectMode) return;
+    renderConnect(null, { mode: "returning", rooms: true, roomTitle: null, roomId: null });
+  });
 
   savedLinkForm.addEventListener("submit", (e) => {
     e.preventDefault();
-    fillFromSavedLink();
+    if (forRooms) openPastedRooms();
+    else fillFromSavedLink();
   });
   savedLink.addEventListener("input", () => {
     if (savedLink.getAttribute("aria-invalid") === "true") setFieldError(savedLink, savedLinkError, "");
@@ -1774,7 +1911,8 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
     placeConnectEntry(entryWhere);
     document.title = beforeReturning.title;
     scrollTo(0, beforeReturning.y);
-    existingConnectBtn.focus();
+    if (forRooms) existingRoomsBtn.focus();
+    else existingConnectBtn.focus();
   }
   for (const btn of document.querySelectorAll("[data-back]")) btn.addEventListener("click", backToSignup);
 
@@ -2686,16 +2824,16 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
   /**
    * The one stage: shows one view and hides the others, moves the checklist to the view that shows it (one line under
    * the steps, ticks once connected), and puts focus on the view's heading.
-   * @param {"signup" | "save" | "connect" | "done" | "returning"} name
+   * @param {"signup" | "save" | "connect" | "done" | "returning" | "rooms"} name
    * @param {boolean} [focus] false: leave focus and scroll to the caller
    */
   function showView(name, focus) {
-    const views = { signup: hero, save: success, connect: connectView, done: doneView, returning: returningView };
+    const views = { signup: hero, save: success, connect: connectView, done: doneView, returning: returningView, rooms: roomsView };
     view = name;
     for (const [key, node] of Object.entries(views)) node.hidden = key !== name;
     const node = views[name];
     replay(node);
-    progress.hidden = name === "signup" || connectMode === "returning";
+    progress.hidden = name === "signup" || name === "rooms" || connectMode === "returning";
     colophon.hidden = name !== "signup";
     lostEntry.hidden = name === "signup" || name === "save";
     if (name === "connect") $("check-slot").append(statusSection);
@@ -2720,6 +2858,651 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
       if (e.target === dialog || (e.target instanceof Element && e.target.closest("[data-close]"))) dialog.close();
     });
   }
+
+  // ---------- my rooms: one read-only picture of a room (POST /api/rooms) ----------
+  // What is decided or missing, who has shared times, the times that work, the budget, preferences, proposals with each
+  // person's vote, notes: the same for every member, whatever AI they use. The server computes every fact with the code
+  // that answers people's AIs and writes the sentences; this page adds the reader's own time zone and the layout.
+  // The link's token goes to <API_BASE>/api/rooms in the request body, never in a URL, after the person asked for it, and
+  // it stays in memory. Titles, names, details, items and notes are other people's words: they go in as text, in frames
+  // of their own (quotes, a bar, a name's box), so none of them can pass for a sentence of this page.
+
+  const ROOMS_TIMEOUT_MS = 12000;
+  // One read is one function call and one database statement. A group plan moves over hours, and Refresh is there for
+  // someone waiting on a vote, so once a minute, only while this tab is on screen, is as fresh as a plan needs: an hour
+  // with the page open costs 60 calls. After 30 in a row without the person doing anything it stops, so a screen left
+  // on overnight costs 30 calls, not 1,440.
+  const ROOMS_EVERY_MS = 60000;
+  const ROOMS_MAX_AUTO = 30;
+  /** Longer texts are shown in part, with a button for the rest. */
+  const TEXT_MAX = 280;
+  const TEXT_MAX_LINES = 5;
+  /** Times, preferences, proposals and notes listed before "Show more". */
+  const LIST_MAX = 3;
+
+  const roomsBack = $("rooms-back");
+  const roomsBackLabel = $("rooms-back-label");
+  const roomsTitle = $("rooms-title");
+  const roomsMeta = $("rooms-meta");
+  const roomsUpdated = $("rooms-updated");
+  const roomsRefresh = $("rooms-refresh");
+  const roomsBody = $("rooms-body");
+
+  /** Everything the rooms view knows. It lives here, in memory, and roomsLeave clears it. */
+  const rv = {
+    token: "",
+    from: /** @type {"done" | "returning"} */ ("done"),
+    pageTitle: "",
+    /** Bumped whenever another room, the list or another view goes on show, so a late answer is dropped. */
+    gen: 0,
+    busy: false,
+    /** No more automatic reads: the link was refused, the room is gone, or the server has no rooms to show. */
+    stopped: false,
+    timer: /** @type {number | undefined} */ (undefined),
+    /** When the last read began, and when the last good answer came. */
+    askedAt: -Infinity,
+    goodAt: 0,
+    autos: 0,
+    rooms: /** @type {any[]} */ ([]),
+    /** When the list last came: going back to it shows that time, not the room's. */
+    roomsAt: 0,
+    /** What the browser's Back has to undo: 0 not on show, 1 the rooms view, 2 a room opened from the list. */
+    depth: 0,
+    /** The room on show; null for the list. */
+    roomId: /** @type {string | null} */ (null),
+    /** The answer on show and its text, to leave the page alone when nothing changed. */
+    data: /** @type {any} */ (null),
+    shown: "",
+    /** What the person opened with "Show more" and "Show all" (keys), kept across refreshes. */
+    open: /** @type {Set<string>} */ (new Set()),
+  };
+
+  /**
+   * What one answer means. "out": not in that room (any more). "gone": a server without this route (the page can be
+   * published first) answers 404. "refused": the link isn't accepted. "busy": too many reads this minute. "updating":
+   * the server is ahead of its database. "retry": anything else that isn't a well-formed 200. Pure.
+   * @param {number} status
+   * @param {any} data
+   * @returns {{ kind: "ok", rooms: any[] | null, room: any } | { kind: "out" | "gone" | "refused" | "busy" | "updating" | "retry" }}
+   */
+  function readRooms(status, data) {
+    if (status === 404 || status === 405) return { kind: "gone" };
+    if (status === 400 || status === 401) return { kind: "refused" };
+    if (status === 403) return { kind: "out" };
+    if (status === 429) return { kind: "busy" };
+    if (status === 503) return { kind: "updating" };
+    const d = data && typeof data === "object" ? data : {};
+    const isRoom = (/** @type {any} */ r) =>
+      !!r && typeof r === "object" && !!r.room && typeof r.room.id === "string" && !!r.headline && typeof r.headline.text === "string" &&
+      Array.isArray(r.members) && !!r.times && Array.isArray(r.times.options);
+    if (status !== 200 || (d.room !== null && !isRoom(d.room)) || (d.rooms !== undefined && !Array.isArray(d.rooms))) return { kind: "retry" };
+    if (d.room === null && d.rooms === undefined) return { kind: "retry" };
+    return { kind: "ok", rooms: d.rooms === undefined ? null : d.rooms, room: d.room };
+  }
+
+  /**
+   * A span in the zone `tz` ("" is this browser's): "Fri, Jan 15, 9:00 AM – 6:00 PM", both dates when it crosses
+   * midnight, and the year when it is not within ten months of `now`; "" when an end can't be read. Pure.
+   * @param {string} start
+   * @param {string} end
+   * @param {string} tz
+   * @param {number} now
+   * @param {string} [locale]
+   */
+  function spanText(start, end, tz, now, locale) {
+    const zone = (/** @type {Date} */ d) => zoneAt(tz, d.getTime()) || undefined;
+    const a = new Date(start), b = new Date(end);
+    if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return "";
+    const day = (/** @type {Date} */ d) => new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: zone(d) }).format(d);
+    const time = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", timeZone: zone(b) });
+    const full = (/** @type {Date} */ d) => formatWhen(d.toISOString(), tz, locale, Math.abs(d.getTime() - now) > 300 * 86400000);
+    if (start === end) return full(a);
+    return full(a) + " – " + (day(a) === day(b) ? time.format(b) : full(b));
+  }
+
+  /** "40 min", "9 hours", "2 days", "2.5 days" (from two days on, to half a day). Pure. @param {number} hours */
+  function lengthText(hours) {
+    if (hours < 1) return Math.round(hours * 60) + " min";
+    if (hours < 48) return hours === 1 ? "1 hour" : hours + " hours";
+    return Math.round(hours / 12) / 2 + " days";
+  }
+
+  /** The browser's own time zone, "" when it won't say. */
+  function browserZone() {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    } catch {
+      return "";
+    }
+  }
+
+  /** "Open · 3 people". @param {string} status @param {number} members */
+  function roomMeta(status, members) {
+    const word = status === "open" ? "Open" : status === "expired" ? "Expired" : "Closed";
+    return word + " · " + (members === 1 ? "1 person" : members + " people");
+  }
+
+  /**
+   * Someone's one-line text (a title, an item), in quotes that only the page can close: whatever looks like a double
+   * quotation mark inside it, two single ones in a row included, becomes one single mark. @param {string} text
+   */
+  function quoted(text) {
+    const inside = String(text).replace(/\s+/g, " ").trim()
+      .replace(/["\u02BA\u02DD\u02EE\u05F4\u201C-\u201F\u2033\u2034\u2036\u2037\u2057\u275D\u275E\u301D-\u301F\uFF02\u{1F676}-\u{1F678}]|['`\u00B4\u02B9\u02BC\u2018-\u201B\u2032\u2035]{2,}/gu, "'");
+    return el("span", { class: "theirs", dir: "auto" }, ["“" + inside + "”"]);
+  }
+
+  /** A small button that shows more of something and remembers it. @param {string} key @param {string} label */
+  function moreButton(key, label) {
+    const open = rv.open.has(key);
+    const btn = el("button", { type: "button", class: "link quiet", "aria-expanded": String(open), "data-k": key }, [open ? "Show less" : label]);
+    btn.addEventListener("click", () => {
+      if (open) rv.open.delete(key);
+      else rv.open.add(key);
+      paintRoom();
+    });
+    return btn;
+  }
+
+  /** Someone's longer text, behind a bar: at most a few lines of it until "Show all". @param {string} text @param {(Node | string)[]} [after] */
+  function passage(text, after) {
+    const whole = String(text).replace(/\n\s*\n\s*\n+/g, "\n\n").trim();
+    const lines = whole.split("\n");
+    const long = whole.length > TEXT_MAX + 40 || lines.length > TEXT_MAX_LINES + 1;
+    const key = "text:" + whole;
+    const part = clip(lines.length > TEXT_MAX_LINES + 1 ? lines.slice(0, TEXT_MAX_LINES).join("\n") + "…" : whole, TEXT_MAX);
+    return el("div", { class: "rv-said" }, [
+      el("div", { class: "theirs", dir: "auto" }, [long && !rv.open.has(key) ? part : whole]),
+      ...(long ? [moreButton(key, "Show all")] : []),
+      ...(after || []),
+    ]);
+  }
+
+  /**
+   * A name in its own frame, so no name can pass for two people or for this page's words. The page's own tags are in
+   * square brackets, which Rendezvous refuses in names, so "Ana you" is a name and "Ana [you]" is the reader, read
+   * aloud or copied too. @param {string} name @param {string[]} [tags]
+   */
+  function nameBox(name, tags) {
+    return [el("bdi", {}, [String(name)]), ...(tags || []).map((t) => el("span", { class: "rv-tag" }, [" [" + t + "]"]))];
+  }
+
+  /** "Yes  [Ana] [Ben]": a label and the people it is true of. @param {string} label @param {Node[][]} boxes */
+  function nameRow(label, boxes) {
+    return el("div", { class: "rv-row" }, [
+      el("span", { class: "rv-k", "aria-hidden": "true" }, [label]),
+      el("ul", { class: "rv-names", role: "list", "aria-label": label }, boxes.map((b) => el("li", { class: "rv-name" }, b))),
+    ]);
+  }
+
+  /** Who wrote it. @param {any} who @param {string} [rest] */
+  function byLine(who, rest) {
+    return el("div", { class: "rv-by" }, [
+      who.by === null ? "Someone no longer in the room" : el("span", { class: "rv-name" }, nameBox(who.by, who.by_you ? ["you"] : [])),
+      ...(rest ? [el("span", {}, [rest])] : []),
+    ]);
+  }
+
+  /** The first few of `items`, and a button for the others. @param {string} key @param {Node[]} items @param {string} [cls] */
+  function shortList(key, items, cls) {
+    const rest = items.length - LIST_MAX;
+    return [
+      el("ul", { class: "rv-list" + (cls ? " " + cls : ""), role: "list" }, rv.open.has(key) ? items : items.slice(0, LIST_MAX)),
+      ...(rest > 0 ? [moreButton(key, "Show " + rest + " more")] : []),
+    ];
+  }
+
+  /** @param {string} name @param {(Node | string)[]} children */
+  function section(name, children) {
+    return el("div", { class: "rv-sec" }, [el("h2", {}, [name]), el("div", {}, children)]);
+  }
+
+  /** @param {string} text @param {string} [cls] */
+  function line(text, cls) {
+    return el("p", cls ? { class: cls } : {}, [text]);
+  }
+
+  /** When a proposal is for, in the reader's time zone; "" when it doesn't say. @param {any} p @param {string} tz @param {number} now */
+  function planWhen(p, tz, now) {
+    const start = p.starts_at ? spanText(p.starts_at, p.starts_at, tz, now) : "";
+    const end = p.ends_at ? spanText(p.ends_at, p.ends_at, tz, now) : "";
+    if (start && end) return spanText(p.starts_at, p.ends_at, tz, now);
+    return start ? "Starts " + start : end ? "Ends " + end : "";
+  }
+
+  /** How the headline looks: decided, waiting or over; smaller when it is long. @param {any} h */
+  function nowClass(h) {
+    return "rv-now " + (h.state === "decided" || h.state === "over" ? h.state : "waiting") + (h.text.length > 64 ? " long" : "");
+  }
+
+  /** @param {any} v a room as the server answers it (README, POST /api/rooms) @returns {Node[]} */
+  function roomNodes(v) {
+    const tz = browserZone();
+    const now = Date.now();
+    const me = (v.members.find((/** @type {any} */ m) => m.is_you) || {}).name;
+    const box = (/** @type {string} */ name) => nameBox(name, name === me ? ["you"] : []);
+    const row = (/** @type {string} */ label, /** @type {Node[][]} */ boxes) => (boxes.length ? [nameRow(label, boxes)] : []);
+
+    // 1. what is decided, or what the group is waiting for
+    const lead = v.proposals.find((/** @type {any} */ p) => p.leading);
+    const leadWhen = lead ? planWhen(lead, tz, now) : "";
+    // whose clock the times are on, said once, under the first times on the page
+    const zone = line("In your time zone" + (tz ? ", " + tz.replace(/_/g, " ") : "") + ".", "rv-fine");
+    const zoneAt = leadWhen ? "lead" : v.proposals.some((/** @type {any} */ p) => planWhen(p, tz, now)) ? "plans" : "times";
+    const nowBlock = el("div", { class: nowClass(v.headline) }, [
+      line(v.headline.text),
+      ...(lead
+        ? [el("div", { class: "rv-lead" }, [quoted(lead.title), ...[leadWhen, lead.cost].filter(Boolean).map((t) => line(t)), ...(leadWhen ? [zone] : [])])]
+        : []),
+      ...(v.removed_note ? [line(v.removed_note, "rv-fine")] : []),
+    ]);
+
+    // 3. who has shared their times and who has not
+    const boxOf = (/** @type {any} */ m) => nameBox(m.name, [...(m.organizer ? ["organizer"] : []), ...(m.is_you ? ["you"] : [])]);
+    const who = section("Free times", [
+      ...row("Shared", v.members.filter((/** @type {any} */ m) => m.shared_times).map(boxOf)),
+      ...row("Not yet", v.members.filter((/** @type {any} */ m) => !m.shared_times).map(boxOf)),
+    ]);
+
+    // 4. the times that work: for everyone who shared, else the best partial ones with who can't make them
+    const option = (/** @type {any} */ o) =>
+      el("li", {}, [
+        el("p", { class: "rv-when" }, [spanText(o.start, o.end, tz, now), el("span", {}, [lengthText(o.hours)])]),
+        ...(o.cannot.length ? [...row("Works for", o.can.map(box)), ...row("Not for", o.cannot.map(box))] : []),
+      ]);
+    const options = v.times.options.map(option);
+    const times = section("Best times", [
+      line(v.times.text),
+      ...(options.length ? shortList("times", options) : []),
+      ...(v.times.more > 0 ? [line("More times work too (" + v.times.more + "). Your AI can list them.", "rv-fine")] : []),
+      ...(v.times.note ? [line(v.times.note, "rv-fine")] : []),
+      ...(v.times.longer ? [line(v.times.longer.text, "rv-also"), ...shortList("longer", v.times.longer.options.map(option))] : []),
+      ...(zoneAt === "times" && options.length ? [zone] : []),
+    ]);
+
+    // 5. the budget everyone who gave one fits; 6. limits, then preferences: a must-have is never behind a wish
+    const count = (/** @type {any} */ p) =>
+      [p.want ? p.want + " for" : "", p.avoid ? p.avoid + " against" : ""].filter(Boolean).join(", ") || "no strong view";
+    /** @type {Record<string, string>} */
+    const LIMITS = { avoid: "Avoid", require: "Must have", other: "Also" };
+    const limits = v.limits.map((/** @type {any} */ h) =>
+      el("li", {}, [quoted(h.text), el("span", { class: "rv-by" }, [LIMITS[h.kind] || LIMITS.other, el("span", { class: "rv-name" }, box(h.by))])])
+    );
+    const wishes = v.preferences.map((/** @type {any} */ p) => el("li", {}, [quoted(p.item), el("span", { class: "rv-by" }, [count(p)])]));
+    /** Said whenever the answer holds fewer than there are. */
+    const some = (/** @type {number} */ n, /** @type {number} */ total, /** @type {string} */ what) =>
+      total > n ? [line("Showing " + n + " of " + total + " " + what + ".", "rv-fine")] : [];
+
+    // 2. proposals, each with every member's vote: what to vote on and who hasn't; 7. notes, last
+    const CHOICES = [["yes", "Yes"], ["no", "No"], ["abstain", "Abstain"], [null, "Not yet"]];
+    const plans = v.proposals.map((/** @type {any} */ p) => {
+      const facts = [planWhen(p, tz, now), p.cost].filter(Boolean);
+      return el("li", { class: "rv-plan" }, [
+        el("div", { class: "rv-plan-t" }, [
+          quoted(p.title),
+          ...(p.agreed || (p.leading && v.headline.state === "waiting") ? [el("span", { class: "rv-tag" }, [p.agreed ? "agreed" : "can go ahead"])] : []),
+        ]),
+        ...facts.map((t) => line(t)),
+        ...(p.details ? [passage(p.details)] : []),
+        ...row("Proposed", p.by === null ? [] : [box(p.by)]),
+        ...CHOICES.flatMap(([choice, label]) => row(/** @type {string} */ (label), p.votes.filter((/** @type {any} */ x) => x.choice === choice).map((/** @type {any} */ x) => box(x.name)))),
+      ]);
+    });
+    const notes = v.notes.map((/** @type {any} */ n) => el("li", {}, [passage(n.text, [byLine(n, n.at ? spanText(n.at, n.at, tz, now) : "")])]));
+
+    const missing = [
+      v.budget ? "" : "budget", wishes.length ? "" : "preferences", plans.length ? "" : "proposals", notes.length ? "" : "notes",
+    ].filter(Boolean);
+    const last = missing.pop();
+    return [
+      nowBlock,
+      ...(plans.length
+        ? [section("Proposals", [
+          ...shortList("plans", plans), ...some(plans.length, v.proposals_total, "proposals"), ...(zoneAt === "plans" ? [zone] : []),
+        ])]
+        : []),
+      who,
+      times,
+      ...(v.budget ? [section("Budget", [...(v.budget.amount ? [line(v.budget.amount, "rv-big")] : []), line(v.budget.text)])] : []),
+      ...(limits.length ? [section("Limits", [...shortList("limits", limits, "rv-prefs"), ...some(limits.length, v.limits_total, "limits")])] : []),
+      ...(wishes.length
+        ? [section("Preferences", [...shortList("wishes", wishes, "rv-prefs"), ...some(wishes.length, v.preferences_total, "preferences")])]
+        : []),
+      ...(notes.length
+        ? [section("Notes", [...shortList("notes", notes), ...some(notes.length, v.notes_total, "notes, the newest first")])]
+        : []),
+      ...(last ? [line("No " + (missing.length ? missing.join(", ") + " or " : "") + last + (v.room.status === "open" ? " yet." : "."), "rv-fine")] : []),
+    ];
+  }
+
+  /** Puts `nodes` on show without losing the keyboard's place (the same button, by its data-k). @param {Node[]} nodes */
+  function paint(nodes) {
+    const active = document.activeElement instanceof HTMLElement && roomsBody.contains(document.activeElement) ? document.activeElement : null;
+    const key = active ? active.dataset.k : undefined;
+    roomsBody.replaceChildren(...nodes);
+    if (!active) return;
+    for (const node of /** @type {NodeListOf<HTMLElement>} */ (roomsBody.querySelectorAll("[data-k]"))) {
+      if (node.dataset.k === key) return node.focus({ preventScroll: true });
+    }
+    roomsTitle.focus({ preventScroll: true });
+  }
+
+  function paintRoom() {
+    paint(roomNodes(rv.data));
+  }
+
+  /**
+   * Runs `draw`, a refresh, without moving the text under someone reading further down: the first heading on screen stays
+   * where it is. Not while the first section's heading is still on screen: there the news is the sentence above it.
+   * @param {() => void} draw
+   */
+  function keepPlace(draw) {
+    const headings = () => [.../** @type {NodeListOf<HTMLElement>} */ (roomsBody.querySelectorAll("h2"))];
+    const top = (/** @type {HTMLElement} */ h) => h.getBoundingClientRect().top;
+    const all = headings();
+    const held = all.length > 0 && top(all[0]) < 0 ? all.find((h) => top(h) >= 0) || all[all.length - 1] : null;
+    const at = held ? top(held) : 0;
+    draw();
+    const now = held && headings().find((h) => h.textContent === held.textContent);
+    if (now) scrollBy(0, top(now) - at);
+  }
+
+  /** A room's title and state; the rest of it follows with its answer. @param {string} title @param {string} status @param {number} members */
+  function roomHead(title, status, members) {
+    roomsView.classList.remove("say");
+    roomsView.classList.add("one");
+    roomsTitle.replaceChildren(quoted(title));
+    roomsMeta.textContent = roomMeta(status, members);
+    roomsRefresh.textContent = "Refresh";
+    roomsRefresh.hidden = false;
+    roomsBackLabel.textContent = rv.rooms.length > 1 ? "My rooms" : "Back";
+  }
+
+  /** @param {Node[]} nodes listNodes(rv.rooms) */
+  function paintList(nodes) {
+    roomsView.classList.remove("say", "one");
+    roomsTitle.textContent = "My rooms";
+    roomsMeta.textContent = rv.rooms.length >= 50 ? "Your 50 newest rooms" : rv.rooms.length + " rooms";
+    roomsRefresh.textContent = "Refresh";
+    roomsRefresh.hidden = false;
+    roomsBackLabel.textContent = "Back";
+    paint(nodes);
+  }
+
+  /** The list: open rooms first; within each, the server's order (newest first). @param {any[]} all @returns {Node[]} */
+  function listNodes(all) {
+    const rooms = [...all.filter((r) => r.status === "open"), ...all.filter((r) => r.status !== "open")];
+    return [el("ul", { class: "rv-list rv-rooms", role: "list" }, rooms.map((r) => {
+      const btn = el("button", { type: "button", class: "rv-room" + (r.status === "open" ? "" : " over"), "data-k": r.id }, [
+        quoted(r.title),
+        el("span", { class: "rv-room-now" }, [r.headline.text]),
+        el("span", { class: "rv-room-meta" }, [roomMeta(r.status, r.members)]),
+      ]);
+      btn.addEventListener("click", () => {
+        roomsShow(r.id);
+        roomsStep(2);
+        roomHead(r.title, r.status, r.members);
+        // the list's sentence is the room's own, so it can stand until the rest comes; "unread" says to open the room
+        roomsBody.replaceChildren(...(r.headline.state === "unread" ? [] : [el("div", { class: nowClass(r.headline) }, [line(r.headline.text)])]));
+        scrollTo(0, 0);
+        roomsTitle.focus({ preventScroll: true });
+        void roomsLoad("open");
+      });
+      return el("li", {}, [btn]);
+    }))];
+  }
+
+  /** One message in place of a room: an empty list or a failure. @param {string} title @param {string} text @param {string} [again] */
+  function roomsSay(title, text, again) {
+    const onButton = document.activeElement === roomsRefresh; // asked first: hiding a focused button takes the focus away
+    roomsView.classList.remove("one");
+    roomsView.classList.add("say");
+    roomsTitle.textContent = title;
+    roomsMeta.textContent = text;
+    roomsUpdated.textContent = "";
+    roomsRefresh.textContent = again || "";
+    roomsRefresh.hidden = !again;
+    roomsBackLabel.textContent = "Back";
+    rv.data = null;
+    rv.shown = "";
+    if (!again && onButton) roomsTitle.focus({ preventScroll: true });
+    paint([]);
+    announce(title + ". " + text);
+  }
+
+  /** Another room (or null: the list) goes on show; nothing of the one before is left waiting. @param {string | null} roomId */
+  function roomsShow(roomId) {
+    clearTimeout(rv.timer);
+    rv.gen++;
+    rv.busy = false;
+    rv.stopped = false;
+    rv.autos = 0;
+    rv.roomId = roomId;
+    rv.data = null;
+    rv.shown = "";
+    rv.open.clear();
+    roomsUpdated.textContent = "";
+    roomsRefresh.setAttribute("aria-busy", "false");
+  }
+
+  /**
+   * "Updated 2:05 PM", with why it is not newer when it isn't, and then with the day too: that line can stay up overnight.
+   * @param {"" | "failed" | "paused"} why
+   */
+  function roomsStamp(why) {
+    const good = new Date(rv.goodAt);
+    const at = why
+      ? formatWhen(good.toISOString(), "")
+      : new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(good);
+    const text = why === "failed" ? "Couldn't refresh. This is from " + at : "Updated " + at + (why === "paused" ? ", then paused" : "");
+    if (roomsUpdated.textContent !== text) roomsUpdated.textContent = text;
+  }
+
+  /** The next automatic read: a minute after the last one began, while the tab is on screen. */
+  function roomsNext() {
+    clearTimeout(rv.timer);
+    if (!rv.token || rv.stopped) return;
+    if (rv.autos >= ROOMS_MAX_AUTO) {
+      if (rv.shown) roomsStamp("paused");
+      return;
+    }
+    rv.timer = setTimeout(() => {
+      if (document.visibilityState === "hidden") return; // the visibilitychange handler picks it up again
+      rv.autos++;
+      void roomsLoad("auto");
+    }, Math.max(0, rv.askedAt + ROOMS_EVERY_MS - Date.now()));
+  }
+
+  /** One read. @param {"open" | "button" | "auto"} how */
+  async function roomsLoad(how) {
+    if (!rv.token || rv.busy) return;
+    clearTimeout(rv.timer);
+    const gen = rv.gen;
+    rv.busy = true;
+    rv.askedAt = Date.now();
+    if (how === "button") roomsRefresh.setAttribute("aria-busy", "true");
+    /** @type {ReturnType<typeof readRooms>} */
+    let answer;
+    try {
+      const { status, data } = await api("/api/rooms", {
+        method: "POST",
+        headers: { "content-type": "text/plain;charset=UTF-8" },
+        body: statusBody(rv.token, rv.roomId),
+      }, ROOMS_TIMEOUT_MS);
+      answer = readRooms(status, data);
+    } catch {
+      answer = { kind: "retry" }; // no answer: a network error, or none within ROOMS_TIMEOUT_MS
+    }
+    if (gen !== rv.gen) return; // something else is on show now
+    rv.busy = false;
+    roomsRefresh.setAttribute("aria-busy", "false");
+    try {
+      roomsSettle(answer, how);
+    } catch {
+      roomsSettle({ kind: "unreadable" }, how); // nothing of that answer is on show or counts as shown
+    }
+    roomsNext();
+  }
+
+  /** @param {ReturnType<typeof readRooms> | { kind: "unreadable" }} answer @param {"open" | "button" | "auto"} how */
+  function roomsSettle(answer, how) {
+    if (answer.kind === "ok") {
+      const rooms = answer.rooms || rv.rooms;
+      const text = JSON.stringify(answer.room || rooms);
+      const changed = text !== rv.shown;
+      // Drawn before anything else changes: an answer this page can't draw throws here, so what is on show keeps its own
+      // time and is never stamped as the latest.
+      const nodes = !changed ? [] : answer.room ? roomNodes(answer.room) : listNodes(rooms);
+      const before = rv.data ? rv.data.headline.text : "";
+      rv.goodAt = Date.now();
+      if (answer.rooms) {
+        rv.rooms = rooms;
+        rv.roomsAt = rv.goodAt;
+      }
+      rv.shown = text;
+      if (answer.room) {
+        rv.roomId = answer.room.room.id;
+        rv.data = answer.room;
+        if (changed) {
+          roomHead(answer.room.room.title, answer.room.room.status, answer.room.members.length);
+          keepPlace(() => paint(nodes));
+        }
+        const now = answer.room.headline.text;
+        if (how !== "auto") announce((how === "button" ? "Up to date. " : "") + now);
+        else if (now !== before) announce("The room changed. " + now);
+      } else if (rv.rooms.length === 0) {
+        if (changed || how === "button") roomsSay("You're not in any room", "Ask your AI to start one. If a friend sent you an invite link, give it to your AI.", "Check again");
+        rv.shown = text;
+        return;
+      } else {
+        if (changed) paintList(nodes);
+        if (how !== "auto") announce(how === "button" ? "Up to date." : rv.rooms.length + " rooms.");
+      }
+      roomsStamp("");
+      return;
+    }
+    if (answer.kind === "refused" || answer.kind === "gone" || answer.kind === "out") rv.stopped = true;
+    if (answer.kind === "refused") return roomsSay("This link isn't recognised", rv.from === "returning" ? "Check that you pasted all of it." : "The account may have been deleted.");
+    if (answer.kind === "out") {
+      rv.roomId = null; // the button asks for the list
+      return roomsSay("You're not in this room any more", "You left it, or the organizer removed you.", "See my rooms");
+    }
+    if (answer.kind === "gone") return roomsSay("Rooms can't be shown here yet", "Ask your AI how the plan is going. It can already read your rooms.");
+    // A read that failed: what is on show stays, with its time, so nobody takes it for the latest.
+    if (rv.shown && rv.rooms.length + (rv.data ? 1 : 0) > 0) {
+      roomsStamp("failed");
+      if (how === "button") announce(roomsUpdated.textContent || "", true);
+      return;
+    }
+    if (how === "auto") return; // the message on show still says it
+    if (answer.kind === "busy") return roomsSay("One moment", "This link has asked for its rooms many times this minute. Try again in a minute.", "Try again");
+    if (answer.kind === "updating") return roomsSay("Rendezvous is being updated", "Try again in a few minutes.", "Try again");
+    if (answer.kind === "unreadable") return roomsSay("This can't be shown right now", "Ask your AI how the plan is going. It can already read your rooms.", "Try again");
+    roomsSay("Couldn't reach Rendezvous", "Check your connection, then try again.", "Try again");
+  }
+
+  /**
+   * One entry in the browser's history for the rooms view and one for a room opened from the list, so Back goes from a
+   * room to its list and out of the view, not off the page (which would lose a pasted link). The entry holds this number
+   * only and the address never changes. @param {1 | 2} depth
+   */
+  function roomsStep(depth) {
+    if (depth > rv.depth) {
+      try {
+        history.pushState({ rooms: depth }, "");
+      } catch {
+        // some browsers limit how often: Back then leaves the page, as it does from every other view
+      }
+    }
+    rv.depth = depth;
+  }
+
+  /** Drops the entries of what is no longer on show, after this page's own Back or a Forward to a view that is gone. */
+  function roomsUnstep() {
+    const at = (history.state && history.state.rooms) || 0;
+    if (at > rv.depth) history.go(rv.depth - at);
+  }
+
+  /** "See my rooms", from the connected view or the returning view. @param {string} token @param {"done" | "returning"} from */
+  function openRooms(token, from) {
+    roomsShow(null);
+    roomsStep(1);
+    rv.token = token;
+    rv.from = from;
+    rv.rooms = [];
+    rv.pageTitle = document.title;
+    document.title = "My rooms · Rendezvous";
+    roomsSay("Opening your rooms", "");
+    showView("rooms");
+    void roomsLoad("open");
+  }
+
+  /** Back: from one of several rooms to the list, else out, and nothing the server sent is kept. */
+  function roomsLeave() {
+    if (rv.data !== null || rv.roomId !== null) {
+      const from = rv.roomId;
+      if (rv.rooms.length > 1) {
+        roomsShow(null);
+        rv.depth = 1;
+        paintList(listNodes(rv.rooms));
+        rv.shown = JSON.stringify(rv.rooms);
+        rv.goodAt = rv.roomsAt;
+        roomsStamp("");
+        for (const node of /** @type {NodeListOf<HTMLElement>} */ (roomsBody.querySelectorAll("[data-k]"))) if (node.dataset.k === from) node.focus();
+        void roomsLoad("auto");
+        return;
+      }
+    }
+    roomsShow(null);
+    rv.depth = 0;
+    rv.token = "";
+    rv.rooms = [];
+    roomsBody.replaceChildren();
+    roomsTitle.textContent = "My rooms";
+    document.title = rv.pageTitle;
+    showView(rv.from, false);
+    $(rv.from === "done" ? "done-rooms" : forRooms ? "saved-link-fill" : "returning-rooms").focus();
+  }
+
+  $("done-rooms").addEventListener("click", () => {
+    if (st.token) openRooms(st.token, "done");
+  });
+  /** The rooms of the link in the returning view's field. */
+  function openPastedRooms() {
+    const path = mcpPathOf(savedLink.value.trim(), API_BASE);
+    if (path) {
+      setFieldError(savedLink, savedLinkError, "");
+      openRooms(path.slice("/mcp/".length), "returning");
+    } else {
+      fillFromSavedLink(); // a link the page can't use: the same check, field error and focus, and nothing is sent
+    }
+  }
+  $("returning-rooms").addEventListener("click", openPastedRooms);
+  roomsBack.addEventListener("click", () => {
+    roomsLeave();
+    roomsUnstep();
+  });
+  addEventListener("popstate", (e) => {
+    const to = (e.state && e.state.rooms) || 0;
+    while (rv.depth > to) roomsLeave();
+    roomsUnstep();
+  });
+  // The one link inside the page. Followed as a link it would add a history entry without a number, which reads as Back
+  // and closed the rooms for the people who use it: those on a keyboard or a screen reader.
+  document.querySelector(".skip")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    $("main").focus();
+  });
+  roomsRefresh.addEventListener("click", () => {
+    rv.stopped = false;
+    rv.autos = 0;
+    void roomsLoad(rv.shown ? "button" : "open");
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden" || !rv.token) return;
+    rv.autos = 0;
+    if (!rv.busy) roomsNext();
+  });
 
   // ---------- start ----------
 
