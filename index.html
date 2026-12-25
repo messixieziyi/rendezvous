@@ -24,7 +24,7 @@
   fetches PROD_API_BASE, script-src admits nothing but the hashed script, and a loopback origin can only reach the
   visitor's own machine, so it is no channel to send anything off it.
 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-s2vtmLfYoq/qRm7sIpc894ZvaRwMKTpEHEvdbeM+tjM='; style-src 'sha256-zVr1zQpzeh9RTvJE4p4c+0V8I4rsCfkuoCOFyQLUtRM='; font-src 'self'; img-src data:; connect-src https://zufosnvjijhqeepvawhi.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-shSsaF0TtR+1DXK2sr50vyD+WzxqYJq2z9BnnZ9eQWA='; style-src 'sha256-NU8plP6Oo3dU09OKPmKeg0/PI/tOu+r09a9cXb9CHpk='; font-src 'self'; img-src data:; connect-src https://zufosnvjijhqeepvawhi.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -44,38 +44,62 @@
 @font-face { font-family: "Geist"; src: url("fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Geist Mono"; src: url("fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
-/* ---------- tokens: Nocturne, one hue (iris) ---------- */
+/* ---------- tokens: Nocturne, one hue (iris), in two looks ----------
+   Every colour is written once, with its dark and its light value side by side:
+     --name: var(--dark, <dark value>) var(--light, <light value>);
+   Of --dark and --light, one is always "initial" (not set) and the other is empty. var() of the one that is not set gives
+   the value after its comma; var() of the empty one gives nothing. So a colour can't exist in one look only.
+   The short rules under the list say which look is on: dark, unless the system asks for light, until the switch in the
+   header puts data-theme="light" or "dark" on <html> (the script: "the day and night switch"). Paper is always light. */
 :root {
-  color-scheme: dark;
-  --bg: #08080b; --dialog: #0e0e13; --panel: rgba(255, 255, 255, .022); --raise: rgba(255, 255, 255, .05); --code: rgba(0, 0, 0, .35);
-  --line: rgba(255, 255, 255, .075); --line-2: rgba(255, 255, 255, .12); --line-3: rgba(255, 255, 255, .22);
-  --field: rgba(255, 255, 255, .025); --field-line: #63636f;
-  --text: #ededf0; --text-2: #a1a1aa; --text-3: #8b8b95;
-  --accent: #a497ff; --accent-text: #c3baff; --accent-soft: rgba(164, 151, 255, .13); --accent-line: rgba(164, 151, 255, .42);
-  --accent-glow: rgba(124, 108, 255, .5); --g1: #efecff; --g2: #9f91ff; --focus: #b9b0ff; --sel: rgba(164, 151, 255, .32);
-  --btn: #ededf0; --btn-hover: #ffffff; --btn-fg: #0b0b10;
-  --warn: #f5c76b; --warn-line: rgba(245, 199, 107, .34); --err: #fda4a4;
-  --glow: rgba(124, 108, 255, .12);
+  --bg: var(--dark, #08080b) var(--light, #fbfbfc);
+  --dialog: var(--dark, #0e0e13) var(--light, #ffffff);
+  --panel: var(--dark, rgba(255, 255, 255, .022)) var(--light, #ffffff);
+  --raise: var(--dark, rgba(255, 255, 255, .05)) var(--light, rgba(9, 9, 11, .04));
+  --code: var(--dark, rgba(0, 0, 0, .35)) var(--light, #f6f6f8);
+  --line: var(--dark, rgba(255, 255, 255, .075)) var(--light, rgba(9, 9, 11, .08));
+  --line-2: var(--dark, rgba(255, 255, 255, .12)) var(--light, rgba(9, 9, 11, .13));
+  --line-3: var(--dark, rgba(255, 255, 255, .22)) var(--light, rgba(9, 9, 11, .44));
+  --field: var(--dark, rgba(255, 255, 255, .025)) var(--light, #ffffff);
+  --field-line: var(--dark, #63636f) var(--light, #8b8b95);
+  --text: var(--dark, #ededf0) var(--light, #0a0a0c);
+  --text-2: var(--dark, #a1a1aa) var(--light, #52525b);
+  --text-3: var(--dark, #8b8b95) var(--light, #5f5f69);
+  --accent: var(--dark, #a497ff) var(--light, #5b45e0);
+  --accent-text: var(--dark, #c3baff) var(--light, #4a35c9);
+  --accent-soft: var(--dark, rgba(164, 151, 255, .13)) var(--light, rgba(91, 69, 224, .09));
+  --accent-line: var(--dark, rgba(164, 151, 255, .42)) var(--light, rgba(91, 69, 224, .68));
+  --accent-glow: var(--dark, rgba(124, 108, 255, .5)) var(--light, rgba(91, 69, 224, .35));
+  --g1: var(--dark, #efecff) var(--light, #4a35c9);
+  --g2: var(--dark, #9f91ff) var(--light, #8a63ff);
+  --focus: var(--dark, #b9b0ff) var(--light, #5b45e0);
+  --sel: var(--dark, rgba(164, 151, 255, .32)) var(--light, rgba(91, 69, 224, .18));
+  --btn: var(--dark, #ededf0) var(--light, #0a0a0c);
+  --btn-hover: var(--dark, #ffffff) var(--light, #26262b);
+  --btn-fg: var(--dark, #0b0b10) var(--light, #fbfbfc);
+  --warn: var(--dark, #f5c76b) var(--light, #8a5a00);
+  --warn-line: var(--dark, rgba(245, 199, 107, .34)) var(--light, rgba(138, 90, 0, .7));
+  --err: var(--dark, #fda4a4) var(--light, #b42318);
+  --err-line: var(--dark, rgba(253, 164, 164, .35)) var(--light, rgba(180, 35, 24, .62));
+  --glow: var(--dark, rgba(124, 108, 255, .12)) var(--light, rgba(91, 69, 224, .07));
+  --scrim: var(--dark, rgba(4, 4, 6, .62)) var(--light, rgba(9, 9, 11, .36));
+  --shadow: var(--dark, rgba(0, 0, 0, .8)) var(--light, rgba(9, 9, 11, .28));
+  /* the look that is on, as a word: the script reads it to know which one a click should give */
+  --look: var(--dark, dark) var(--light, light);
+}
+:root { color-scheme: dark; --dark: initial; --light: ; }
+@media (prefers-color-scheme: light) { :root:not([data-theme]) { color-scheme: light; --dark: ; --light: initial; } }
+:root[data-theme="light"] { color-scheme: light; --dark: ; --light: initial; }
+@media print { :root, :root[data-theme] { color-scheme: light; --dark: ; --light: initial; } }
+/* While the switch changes the look, nothing fades: every colour changes in the same frame. */
+.no-fade *, .no-fade *::before, .no-fade *::after { transition: none !important; }
+:root {
   --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: "Geist Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --ease: cubic-bezier(.2, .7, .2, 1);
   /* the type scale: eight sizes, whole pixels */
   --fs-xs: 12px; --fs-sm: 13px; --fs-md: 14px; --fs-ui: 15px; --fs-base: 16px; --fs-lg: 22px;
   --fs-h2: clamp(28px, 2.7vw, 38px); --fs-h1: clamp(34px, 4vw, 54px);
-}
-@media (prefers-color-scheme: light) {
-  :root {
-    color-scheme: light;
-    --bg: #fbfbfc; --dialog: #ffffff; --panel: #ffffff; --raise: rgba(9, 9, 11, .04); --code: #f6f6f8;
-    --line: rgba(9, 9, 11, .08); --line-2: rgba(9, 9, 11, .13); --line-3: rgba(9, 9, 11, .26);
-    --field: #ffffff; --field-line: #8b8b95;
-    --text: #0a0a0c; --text-2: #52525b; --text-3: #5f5f69;
-    --accent: #5b45e0; --accent-text: #4a35c9; --accent-soft: rgba(91, 69, 224, .09); --accent-line: rgba(91, 69, 224, .4);
-    --accent-glow: rgba(91, 69, 224, .35); --g1: #4a35c9; --g2: #8a63ff; --focus: #5b45e0; --sel: rgba(91, 69, 224, .18);
-    --btn: #0a0a0c; --btn-hover: #26262b; --btn-fg: #fbfbfc;
-    --warn: #8a5a00; --warn-line: rgba(138, 90, 0, .35); --err: #b42318;
-    --glow: rgba(91, 69, 224, .07);
-  }
 }
 
 /* ---------- base ---------- */
@@ -95,7 +119,8 @@ button { font: inherit; color: inherit; }
 .glow { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(56rem 26rem at 50% -7rem, var(--glow), transparent 72%); }
 
 /* ---------- frame ---------- */
-.page { min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; }
+/* one column, never wider than the screen: a block of long lines (a config) scrolls inside its own box */
+.page { min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; }
 .top { display: flex; align-items: center; gap: 12px; padding: 22px 28px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-size: var(--fs-ui); font-weight: 550; letter-spacing: -.012em; }
 .mark { width: 22px; height: 22px; flex: none; }
@@ -108,6 +133,15 @@ main { display: flex; flex-direction: column; align-items: center; padding: clam
 .colophon { margin: 0 auto; max-width: 34rem; padding: 4px 24px 40px; text-align: center; font-size: var(--fs-xs); line-height: 1.6; color: var(--text-3); }
 .chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 999px; font: 500 var(--fs-xs)/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
 .chip.dev { color: var(--accent-text); border-color: var(--accent-line); }
+/* The day and night switch. It shows the look a click gives: a sun in the dark look, a moon in the light one, and its
+   name says the same. Its margins are negative so that the header is as tall as it was without it. */
+.theme { display: grid; place-items: center; flex: none; width: 36px; height: 36px; margin: -8px -9px -8px auto; padding: 0; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--text-3); cursor: pointer; }
+@media (hover: hover) { .theme:hover { color: var(--text); border-color: var(--line-2); } }
+.theme .i { width: 18px; height: 18px; }
+.in-dark { display: var(--dark, inline) var(--light, none); }
+.in-light { display: var(--dark, none) var(--light, inline); }
+/* without JavaScript a click can do nothing, so there is no switch: the look is the system's */
+@media (scripting: none) { .theme { display: none; } }
 .noscript { max-width: 26rem; margin: 0 auto 32px; padding: 12px 16px; border: 1px solid var(--warn-line); border-radius: 10px; color: var(--warn); text-align: center; font-size: var(--fs-md); }
 
 /* ---------- the one stage ---------- */
@@ -135,7 +169,7 @@ h1 .line { display: block; }
 .pic-p { display: grid; justify-items: center; gap: 6px; min-width: 0; padding: 0 3px; }
 .pic-who { display: inline-flex; align-items: center; gap: 6px; font: 500 var(--fs-xs)/1 var(--mono); color: var(--text-3); white-space: nowrap; }
 .pic-av { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--accent); }
-.p2 .pic-av { background: var(--g1); }
+.p2 .pic-av { background: var(--dark, var(--g1)) var(--light, var(--text)); }
 .p3 .pic-av { background: var(--text-3); }
 .pic-t { max-width: 100%; padding: 5px 9px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--panel); font-size: var(--fs-xs); line-height: 1.3; color: var(--text); }
 .pic-wires { grid-column: 1 / -1; display: block; width: 100%; height: 26px; margin: 4px 0 0; overflow: visible; }
@@ -192,7 +226,7 @@ details.more.email-more { margin-top: 2px; }
 /* the alerts the script builds (sign-up refusals) and the invite callout */
 .callout { display: flex; gap: 10px; margin: 6px 0 14px; padding: 12px 14px; border: 1px solid var(--line-2); border-radius: 10px; text-align: left; font-size: var(--fs-md); line-height: 1.5; color: var(--text-2); overflow-wrap: anywhere; }
 .callout > .i { margin-top: 2px; color: var(--warn); }
-.callout.error { border-color: rgba(253, 164, 164, .35); }
+.callout.error { display: block; border-color: var(--err-line); }
 .callout p { margin: 0; }
 .callout strong { color: var(--text); font-weight: 550; }
 .callout .actions { margin-top: 10px; }
@@ -400,9 +434,9 @@ details.more .prompt { margin: 10px 0 0; }
 .rv.say > .aside { display: none; }
 
 /* ---------- dialogs ---------- */
-dialog { width: min(540px, calc(100vw - 32px)); max-height: calc(100vh - 64px); padding: 0; border: 1px solid var(--line-2); border-radius: 16px; background: var(--dialog); color: var(--text); box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .8); }
+dialog { width: min(540px, calc(100vw - 32px)); max-height: calc(100vh - 64px); padding: 0; border: 1px solid var(--line-2); border-radius: 16px; background: var(--dialog); color: var(--text); box-shadow: 0 40px 90px -30px var(--shadow); }
 dialog[open] { animation: enter .35s var(--ease) both; }
-dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
+dialog::backdrop { background: var(--scrim, rgba(4, 4, 6, .62)); backdrop-filter: blur(6px); }
 .dlg { position: relative; padding: 28px 28px 26px; }
 .dlg h2 { margin: 0 40px 12px 0; font-size: var(--fs-lg); line-height: 1.2; letter-spacing: -.025em; font-weight: 560; }
 .dlg p, .dlg li { font-size: var(--fs-md); line-height: 1.62; color: var(--text-2); }
@@ -437,13 +471,21 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
 @media (pointer: coarse) {
   .btn, .input { min-height: 48px; }
   .btn.small, .tab, .x { min-height: 44px; }
+  .theme { min-width: 44px; min-height: 44px; margin: -12px -13px -12px auto; }
   .foot button, .link.quiet, details.more summary { min-height: 44px; }
   .link { padding: 10px 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+@media print {
+  /* Paper has no switch. A browser leaves fills out of a print: the two parts with light text on a fill keep theirs. */
+  .theme { display: none; }
+  .btn.primary, .status-row.done .tk { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
 @media (forced-colors: active) {
+  /* the system paints its own colours over both looks, so the switch would change nothing */
+  .theme { display: none; }
   .grad, .room, .url.reveal .url-token { color: CanvasText; background: none; -webkit-background-clip: border-box; background-clip: border-box; }
   .btn.primary, .btn.small, .tab, .secret, .linkbox, .prompt, .pic-t, .pic-plan, .pic-room, .pic-av, .rv-name, .rv-room, .rv-lead { border: 1px solid CanvasText; }
   .pic-wires path { stroke: CanvasText; }
@@ -467,6 +509,8 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
   <symbol id="i-go" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.75v2M12 19.25v2M2.75 12h2M19.25 12h2M5.46 5.46l1.41 1.41M17.13 17.13l1.41 1.41M5.46 18.54l1.41-1.41M17.13 6.87l1.41-1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.25 14.1A8.5 8.5 0 1 1 9.9 3.75a6.75 6.75 0 0 0 10.35 10.35z"/></symbol>
 </svg>
 <a class="skip" href="#main">Skip to content</a>
 <div class="glow" aria-hidden="true"></div>
@@ -478,6 +522,7 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
       Rendezvous
     </span>
     <span class="chip dev" id="dev-chip" hidden>Local API</span>
+    <button type="button" class="theme" id="theme-switch"><svg class="i in-dark" aria-hidden="true" focusable="false"><use href="#i-sun"/></svg><svg class="i in-light" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg><span class="sr-only in-dark">Switch to the light look</span><span class="sr-only in-light">Switch to the dark look</span></button>
   </header>
 
   <main id="main" tabindex="-1">
@@ -2859,6 +2904,36 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
     });
   }
 
+  // ---------- the day and night switch ----------
+  // The stylesheet decides the look: dark, or light when the system asks for it, and it keeps following the system. A
+  // click on the switch in the header puts data-theme on <html>, which wins from then on. Nothing is stored, here or
+  // anywhere, so the choice lasts until the page is reloaded. The button's two icons and two names are in the markup,
+  // and the stylesheet shows the one for the look that is on, so they are right before this script runs.
+
+  const root = document.documentElement;
+
+  /** The look a click gives: the other one than the stylesheet has on now (its --look says "dark" or "light"). */
+  function otherLook() {
+    return getComputedStyle(root).getPropertyValue("--look").trim() === "light" ? "dark" : "light";
+  }
+
+  /**
+   * Puts the page in one look. No colour fades on the way (the page's buttons and fields have transitions), and the
+   * phone's address bar follows: both theme-color tags take the page's new background.
+   * @param {"dark" | "light"} look
+   */
+  function setLook(look) {
+    root.classList.add("no-fade");
+    root.setAttribute("data-theme", look);
+    const bar = getComputedStyle(root).getPropertyValue("--bg").trim();
+    for (const tag of document.querySelectorAll('meta[name="theme-color"]')) tag.setAttribute("content", bar);
+    void root.offsetWidth; // the new colours are in place before transitions come back
+    root.classList.remove("no-fade");
+    announce(look === "light" ? "Light look on." : "Dark look on.");
+  }
+
+  $("theme-switch").addEventListener("click", () => setLook(otherLook()));
+
   // ---------- my rooms: one read-only picture of a room (POST /api/rooms) ----------
   // What is decided or missing, who has shared times, the times that work, the budget, preferences, proposals with each
   // person's vote, notes: the same for every member, whatever AI they use. The server computes every fact with the code
@@ -3508,7 +3583,7 @@ dialog::backdrop { background: rgba(4, 4, 6, .62); backdrop-filter: blur(6px); }
 
   if (coarsePointer()) {
     // Touch-first: no Add to Cursor (see fillConnectSteps); the config is the way, so it is shown, not folded away.
-    document.documentElement.classList.add("coarse");
+    root.classList.add("coarse");
     cursorManual.open = true;
   }
 
