@@ -24,7 +24,7 @@
   fetches PROD_API_BASE, script-src admits nothing but the hashed script, and a loopback origin can only reach the
   visitor's own machine, so it is no channel to send anything off it.
 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-shSsaF0TtR+1DXK2sr50vyD+WzxqYJq2z9BnnZ9eQWA='; style-src 'sha256-NU8plP6Oo3dU09OKPmKeg0/PI/tOu+r09a9cXb9CHpk='; font-src 'self'; img-src data:; connect-src https://zufosnvjijhqeepvawhi.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-A69gS24hCIy0Kbddmq6knetadna7Ha1iIhdph7xeif0='; style-src 'sha256-NU8plP6Oo3dU09OKPmKeg0/PI/tOu+r09a9cXb9CHpk='; font-src 'self'; img-src data:; connect-src https://zufosnvjijhqeepvawhi.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -540,13 +540,13 @@ dialog::backdrop { background: var(--scrim, rgba(4, 4, 6, .62)); backdrop-filter
         <p class="kicker" id="kicker" hidden><span class="chip" id="kind-badge" hidden></span><span class="chip" id="kicker-text" hidden></span></p>
         <h1 id="headline" tabindex="-1"><span class="line">Plan with anyone.</span> <span class="line"><span class="grad">Any AI.</span> Just a link.</span></h1>
         <p class="sub" id="lede">Your Claude, ChatGPT or other AI brings what you want, and shares only what you approve.</p>
-        <figure class="pic" id="pic" role="img" aria-label="How Rendezvous works: three people, each using a different AI (Claude, ChatGPT and another), each share one thought in a shared room: free Friday to Sunday, under $200, no long drives. The room turns them into one plan that works for everyone: Saturday to Sunday at a Tahoe cabin, $180 each.">
-          <span class="pic-p p1" aria-hidden="true"><span class="pic-who"><span class="pic-av"></span>Claude</span><span class="pic-t">Free Fri–Sun</span></span>
-          <span class="pic-p p2" aria-hidden="true"><span class="pic-who"><span class="pic-av"></span>ChatGPT</span><span class="pic-t">Under $200</span></span>
-          <span class="pic-p p3" aria-hidden="true"><span class="pic-who"><span class="pic-av"></span>Other AI</span><span class="pic-t">No long drives</span></span>
+        <figure class="pic" id="pic" role="img" aria-label="How Rendezvous works: three people, each using a different AI (Claude, ChatGPT and another), each share one limit in a shared room: not just skiing, up to $900, two slow days. Together they find one plan that works for everyone: a shared chalet near Tremblant, $800 each.">
+          <span class="pic-p p1" aria-hidden="true"><span class="pic-who"><span class="pic-av"></span>Claude</span><span class="pic-t">Not just skiing</span></span>
+          <span class="pic-p p2" aria-hidden="true"><span class="pic-who"><span class="pic-av"></span>ChatGPT</span><span class="pic-t">Up to $900</span></span>
+          <span class="pic-p p3" aria-hidden="true"><span class="pic-who"><span class="pic-av"></span>Other AI</span><span class="pic-t">Two slow days</span></span>
           <svg class="pic-wires" viewBox="0 0 300 26" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M50 0C50 16 150 10 150 26"/><path d="M150 0V26"/><path d="M250 0C250 16 150 10 150 26"/><path class="spark s1" pathLength="1" d="M50 0C50 16 150 10 150 26"/><path class="spark s2" pathLength="1" d="M150 0V26"/><path class="spark s3" pathLength="1" d="M250 0C250 16 150 10 150 26"/></svg>
           <span class="pic-room" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><circle class="ring" cx="12.75" cy="16" r="6.25"/><circle class="ring" cx="19.25" cy="16" r="6.25"/><path d="M16 10.66A6.25 6.25 0 0 1 16 21.34A6.25 6.25 0 0 1 16 10.66Z" fill="url(#mark-g)"/></svg></span>
-          <span class="pic-plan" aria-hidden="true"><span>Sat–Sun · Tahoe cabin · $180 each</span><span class="pic-ok"><svg class="i" focusable="false"><use href="#i-check"/></svg>everyone</span></span>
+          <span class="pic-plan" aria-hidden="true"><span>Chalet near Tremblant · $800 each</span><span class="pic-ok"><svg class="i" focusable="false"><use href="#i-check"/></svg>everyone</span></span>
         </figure>
         <div class="callout" id="invite-callout" hidden>
           <svg class="i" aria-hidden="true" focusable="false"><use href="#i-warn"/></svg>
@@ -751,7 +751,7 @@ dialog::backdrop { background: var(--scrim, rgba(4, 4, 6, .62)); backdrop-filter
   <div class="dlg">
     <button type="button" class="x" data-close aria-label="Close"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
     <h2 id="d-how-t">How it works</h2>
-    <p>Rendezvous is a shared room where each person's own AI helps the group make a plan: a trip, a dinner, a meeting. Nobody needs the same app or a social network, just a link.</p>
+    <p>Rendezvous is a shared room where each person's own AI helps the group decide: a trip, a party, a shared gift. Nobody needs the same app or a social network, just a link.</p>
     <ol>
       <li><b>Connect.</b> Add your personal link to the AI you already use: Claude, ChatGPT, Claude Code, Cursor or any MCP app.</li>
       <li><b>Share what matters.</b> Your AI can bring what it knows about you, with your OK. It shares only what you approve.</li>
@@ -759,8 +759,8 @@ dialog::backdrop { background: var(--scrim, rgba(4, 4, 6, .62)); backdrop-filter
     </ol>
     <div class="example" aria-label="Example conversation">
       <span class="tag">Example</span>
-      <p><span class="who">You</span><span>Put me in for the ski weekend. Saturday works, up to $300.</span></p>
-      <p><span class="who">Your AI</span><span>I'd post: free Sat 10:00 AM–6:00 PM, budget up to $300.<br><span class="ok">Waiting for your OK</span></span></p>
+      <p><span class="who">You</span><span>I can't ski all week, it's my knee. Don't tell them why.</span></p>
+      <p><span class="who">Your AI</span><span>I'd post: "not just skiing". Your knee stays in this chat.<br><span class="ok">Waiting for your OK</span></span></p>
     </div>
     <p class="small">You'll need an AI app that can add a custom connector. Easiest on a computer.</p>
   </div>
@@ -1687,13 +1687,13 @@ dialog::backdrop { background: var(--scrim, rgba(4, 4, 6, .62)); backdrop-filter
   function examplePrompts(roomTitle) {
     if (roomTitle) {
       return [
-        "Check my Rendezvous rooms and read the room I just joined. Ask me when I'm free for the dates it's planning, then show me exactly what you'll post before you post it.",
+        "Check my Rendezvous rooms and read the room I just joined. Ask me what it needs from me, then show me exactly what you'll post before you post it.",
         "Once others have posted in my Rendezvous room, run the solver and explain the options in my local time.",
       ];
     }
     return [
-      "Create a Rendezvous room for our ski trip, a weekend in January (about 2 days), and give me the invite link and a message I can send to the group.",
-      "Add my availability for the next two weekends to the room. Free windows only, and check with me first.",
+      "Create a Rendezvous room for our week away in February: what kind of trip, and how much. Give me the invite link and a message I can send to the group.",
+      "Ask me what I want from this trip, what I can't do and when I'm free, then show me exactly what you'll post before you post it.",
     ];
   }
 
@@ -1712,12 +1712,12 @@ dialog::backdrop { background: var(--scrim, rgba(4, 4, 6, .62)); backdrop-filter
     if (!code || !INVITE_RE.test(code)) {
       return [
         "Check my Rendezvous rooms and tell me what each one needs from me. Show me exactly what you'll post before you post anything.",
-        "Show me where our plan stands in my Rendezvous rooms: the common free times, the budget range and the votes so far, in my local time.",
+        "Show me where our plan stands in my Rendezvous rooms: what everyone asked for, the budget range, the options and the votes so far.",
       ];
     }
     const [, afterOthers] = examplePrompts(code);
     return [
-      "Join my Rendezvous room with this link: " + pageBase + "?invite=" + code + ". Then read the room, ask me when I'm free for the dates it's planning, and show me exactly what you'll post before you post it.",
+      "Join my Rendezvous room with this link: " + pageBase + "?invite=" + code + ". Then read the room, ask me what it needs from me, and show me exactly what you'll post before you post it.",
       afterOthers,
     ];
   }
