@@ -24,7 +24,7 @@
   fetches PROD_API_BASE, script-src admits nothing but the hashed script, and a loopback origin can only reach the
   visitor's own machine, so it is no channel to send anything off it.
 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-A69gS24hCIy0Kbddmq6knetadna7Ha1iIhdph7xeif0='; style-src 'sha256-NU8plP6Oo3dU09OKPmKeg0/PI/tOu+r09a9cXb9CHpk='; font-src 'self'; img-src data:; connect-src https://zufosnvjijhqeepvawhi.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-l1hzfmNJsTEzfQiOMIzkIP4gtidU/YM2HZRUaGOf2bE='; style-src 'sha256-NU8plP6Oo3dU09OKPmKeg0/PI/tOu+r09a9cXb9CHpk='; font-src 'self'; img-src data:; connect-src https://zufosnvjijhqeepvawhi.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
@@ -675,7 +675,7 @@ dialog::backdrop { background: var(--scrim, rgba(4, 4, 6, .62)); backdrop-filter
             <ol class="status-list" id="status-list" role="list">
               <li class="status-row" id="status-connect"><span class="tk" aria-hidden="true"><svg class="i" focusable="false"><use href="#i-check"/></svg></span><span class="short" aria-hidden="true">Connected</span><span class="if-pending">Add your link to your AI using the steps on this page. This list updates by itself.</span><span class="if-done">Connected: your AI has reached Rendezvous.</span></li>
               <li class="status-row" id="status-used"><span class="tk" aria-hidden="true"><svg class="i" focusable="false"><use href="#i-check"/></svg></span><span class="short" aria-hidden="true">First request</span><span class="if-pending">Then ask your AI something, like one of the prompts on this page.</span><span class="if-done">Your AI has used Rendezvous.</span></li>
-              <li class="status-row" id="status-posted"><span class="tk" aria-hidden="true"><svg class="i" focusable="false"><use href="#i-check"/></svg></span><span class="short" aria-hidden="true">Free times in</span><span class="if-pending">Ask your AI to add your free times to the room.</span><span class="if-done">Your free times are in. Ask your AI later how the plan is going.</span></li>
+              <li class="status-row" id="status-posted"><span class="tk" aria-hidden="true"><svg class="i" focusable="false"><use href="#i-check"/></svg></span><span class="short" aria-hidden="true">Free times in</span><span class="if-pending">If the plan’s dates are still open, ask your AI to add your free times to the room.</span><span class="if-done">Your free times are in. Ask your AI later how the plan is going.</span></li>
             </ol>
             <div class="status-act">
               <button type="button" class="btn small" id="status-check-start" hidden>Check my connection</button>
@@ -3102,11 +3102,16 @@ dialog::backdrop { background: var(--scrim, rgba(4, 4, 6, .62)); backdrop-filter
     return [el("bdi", {}, [String(name)]), ...(tags || []).map((t) => el("span", { class: "rv-tag" }, [" [" + t + "]"]))];
   }
 
+  /** People, each name in its box; `label` is read aloud. @param {string} label @param {Node[][]} boxes */
+  function nameList(label, boxes) {
+    return el("ul", { class: "rv-names", role: "list", "aria-label": label }, boxes.map((b) => el("li", { class: "rv-name" }, b)));
+  }
+
   /** "Yes  [Ana] [Ben]": a label and the people it is true of. @param {string} label @param {Node[][]} boxes */
   function nameRow(label, boxes) {
     return el("div", { class: "rv-row" }, [
       el("span", { class: "rv-k", "aria-hidden": "true" }, [label]),
-      el("ul", { class: "rv-names", role: "list", "aria-label": label }, boxes.map((b) => el("li", { class: "rv-name" }, b))),
+      nameList(label, boxes),
     ]);
   }
 
@@ -3172,9 +3177,12 @@ dialog::backdrop { background: var(--scrim, rgba(4, 4, 6, .62)); backdrop-filter
       ...(v.removed_note ? [line(v.removed_note, "rv-fine")] : []),
     ]);
 
-    // 3. who has shared their times and who has not
+    // 3. who has shared their times and who has not. A decision may need no date: until someone has shared times there is
+    // nothing to say about them, so the page names the people in the room and leaves both blocks out (`no_times`: from 0.10)
+    const noTimes = v.no_times === true ||
+      (v.no_times === undefined && !v.times.options.length && !v.members.some((/** @type {any} */ m) => m.shared_times));
     const boxOf = (/** @type {any} */ m) => nameBox(m.name, [...(m.organizer ? ["organizer"] : []), ...(m.is_you ? ["you"] : [])]);
-    const who = section("Free times", [
+    const who = noTimes ? section("In the room", [nameList("People in the room", v.members.map(boxOf))]) : section("Free times", [
       ...row("Shared", v.members.filter((/** @type {any} */ m) => m.shared_times).map(boxOf)),
       ...row("Not yet", v.members.filter((/** @type {any} */ m) => !m.shared_times).map(boxOf)),
     ]);
@@ -3225,10 +3233,8 @@ dialog::backdrop { background: var(--scrim, rgba(4, 4, 6, .62)); backdrop-filter
     });
     const notes = v.notes.map((/** @type {any} */ n) => el("li", {}, [passage(n.text, [byLine(n, n.at ? spanText(n.at, n.at, tz, now) : "")])]));
 
-    const missing = [
-      v.budget ? "" : "budget", wishes.length ? "" : "preferences", plans.length ? "" : "proposals", notes.length ? "" : "notes",
-    ].filter(Boolean);
-    const last = missing.pop();
+    // not a list of what is missing: a room needs no budget, and no times
+    const quiet = noTimes && !v.budget && ![plans, limits, wishes, notes].some((x) => x.length) && v.room.status === "open";
     return [
       nowBlock,
       ...(plans.length
@@ -3237,7 +3243,7 @@ dialog::backdrop { background: var(--scrim, rgba(4, 4, 6, .62)); backdrop-filter
         ])]
         : []),
       who,
-      times,
+      ...(noTimes ? [] : [times]),
       ...(v.budget ? [section("Budget", [...(v.budget.amount ? [line(v.budget.amount, "rv-big")] : []), line(v.budget.text)])] : []),
       ...(limits.length ? [section("Limits", [...shortList("limits", limits, "rv-prefs"), ...some(limits.length, v.limits_total, "limits")])] : []),
       ...(wishes.length
@@ -3246,7 +3252,7 @@ dialog::backdrop { background: var(--scrim, rgba(4, 4, 6, .62)); backdrop-filter
       ...(notes.length
         ? [section("Notes", [...shortList("notes", notes), ...some(notes.length, v.notes_total, "notes, the newest first")])]
         : []),
-      ...(last ? [line("No " + (missing.length ? missing.join(", ") + " or " : "") + last + (v.room.status === "open" ? " yet." : "."), "rv-fine")] : []),
+      ...(quiet ? [line("Nobody has said anything here yet. Tell your own AI what matters to you. It shows you the words before it posts them.", "rv-fine")] : []),
     ];
   }
 
