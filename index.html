@@ -24,7 +24,7 @@
   fetches PROD_API_BASE, script-src admits nothing but the hashed script, and a loopback origin can only reach the
   visitor's own machine, so it is no channel to send anything off it.
 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nwh7e/U1MQnfsSuQxoVxOoH7Y9ECnaZhq72DV5orZuI='; style-src 'sha256-SrWkW5pYyFgIIddrrDJNMy4jgb9n6P4G7qKng5j5FYo='; img-src data:; connect-src https://zufosnvjijhqeepvawhi.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-e890EjIXexoHTr4udzkqnFBxHHkMGyJy0ZTw5vOx3Kg='; style-src 'sha256-SrWkW5pYyFgIIddrrDJNMy4jgb9n6P4G7qKng5j5FYo='; img-src data:; connect-src https://zufosnvjijhqeepvawhi.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
@@ -842,7 +842,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
             </div>
             <div class="form-alert" id="form-alert"></div>
             <button type="submit" class="btn primary block" id="submit-btn"><span class="spin" aria-hidden="true"></span><span id="submit-label" data-t="land.create">Create my account</span></button>
-            <p class="note" id="needs" data-t="land.needs">You’ll need an AI app that can add a custom connector. Easiest on a computer.</p>
+            <p class="note" id="needs" data-t="land.needs">For now, it’s only for people in Canada and the US. You’ll need an AI app that can add a custom connector. Easiest on a computer.</p>
             <div id="terms-slot" hidden></div>
             </div>
           </form>
@@ -3747,7 +3747,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
       email_hint: "Nothing is sent yet, no marketing.", email_more: "How your email would be used",
       email_long: "Email notifications aren’t switched on yet, so for now nothing is sent. If you add an address, it’s kept for when they are, and then used only to tell you that someone posted in one of your rooms, never what they posted. No marketing. Leave it blank if you’d rather not.",
       create: "Create my account", create_join: "Create account & join", creating: "Creating your link…",
-      needs: "You’ll need an AI app that can add a custom connector. Easiest on a computer.", no_ai: "Rather not connect anything?", no_ai_do: "Answer on a page, with the AI you already use.", have_link: "Already have your link?",
+      needs: "For now, it’s only for people in Canada and the US. You’ll need an AI app that can add a custom connector. Easiest on a computer.", no_ai: "Rather not connect anything?", no_ai_do: "Answer on a page, with the AI you already use.", have_link: "Already have your link?",
       to_connect: "Show me how to connect my AI", or: "or", to_rooms: "see my rooms",
       // sign-up: what it says when something is wrong
       say_creating: "Creating your account…", e_fix: "Please fix the highlighted field.", e_name: "Please enter your name.",
@@ -3854,7 +3854,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
       name: "你的名字",
       name_hint: "你的朋友和他们的 AI 会看到这个名字。只写名字、不写姓也行。", email_add: "+ 邮箱", email: "邮箱", optional: "选填", email_hint: "现在不会给你发任何邮件，也没有广告。", email_more: "邮箱会怎么用",
       email_long: "邮件通知还没有开通，所以现在什么都不会发。你填了邮箱，我们会留着，等开通以后只用来告诉你：你的某个房间里有人发了内容，不会写发了什么。没有广告。不想填就空着。", create: "创建我的账号", create_join: "创建账号并加入", creating: "正在生成你的链接…",
-      needs: "你需要一个能添加自定义连接器的 AI 应用。用电脑操作最方便。", no_ai: "不想连接？", no_ai_do: "直接在页面上回答，用你平时的 AI 就行。", have_link: "已经有链接了？", to_connect: "教我怎么连上我的 AI", or: "或者", to_rooms: "看看我的房间",
+      needs: "目前只面向加拿大和美国。你需要一个能添加自定义连接器的 AI 应用。用电脑操作最方便。", no_ai: "不想连接？", no_ai_do: "直接在页面上回答，用你平时的 AI 就行。", have_link: "已经有链接了？", to_connect: "教我怎么连上我的 AI", or: "或者", to_rooms: "看看我的房间",
       // sign-up: what it says when something is wrong
       say_creating: "正在创建你的账号…", e_fix: "请改一下标出来的那一栏。", e_name: "请填一个名字。", e_name_long: "请不要超过 {n} 个字符。", e_name_size: "名字请写 1 到 {n} 个字符。",
       e_name_marks: "请不要用 [ 和 ]：它们留给成员的代号用。", e_name_word: "这个名字里有保留词（Rendezvous、System、Admin、Moderator、Owner 或 Organizer）。请换一个没有这些词的名字。", e_name_say: "请改一下你的名字。",
