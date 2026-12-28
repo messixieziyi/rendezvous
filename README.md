@@ -1,7 +1,7 @@
-# Rendezvous — join page
+# Rendezvous: the public pages
 
-Static join/sign-up page for Rendezvous, a shared room where several people's own AIs coordinate a group plan.
-Served by GitHub Pages at https://messixieziyi.github.io/rendezvous/ . Invite links look like
-`https://messixieziyi.github.io/rendezvous/?invite=<code>`.
+`index.html` is the first page of Rendezvous, a shared room where each person's own AI helps a group decide.
+`answer.html` is the page a friend answers on, from the link in the group chat.
+Served by GitHub Pages at https://messixieziyi.github.io/rendezvous/ .
 
-This repo only hosts the built page; it is published from the main project (`web/index.html`).
+This repo only hosts the built pages. They are published from the main project (`web/`).
