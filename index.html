@@ -24,7 +24,7 @@
   fetches PROD_API_BASE, script-src admits nothing but the hashed script, and a loopback origin can only reach the
   visitor's own machine, so it is no channel to send anything off it.
 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-e890EjIXexoHTr4udzkqnFBxHHkMGyJy0ZTw5vOx3Kg='; style-src 'sha256-SrWkW5pYyFgIIddrrDJNMy4jgb9n6P4G7qKng5j5FYo='; img-src data:; connect-src https://zufosnvjijhqeepvawhi.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kzBJkqpQZgvYAgxVEO8GyXFIz/sv6x0Xq3dXmOIFCgk='; style-src 'sha256-GXwCLl//x2ut1pZxmbxZxOE0Isji1MKsl78J/ODdoL8='; img-src data:; connect-src https://zufosnvjijhqeepvawhi.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
@@ -526,6 +526,7 @@ main { display: flex; flex-direction: column; outline: none; }
 .try { display: contents; }
 .try-foot { position: sticky; bottom: 0; z-index: 1; margin: 0 calc(var(--pad) * -1); padding: var(--gap) var(--pad) var(--s2); background: linear-gradient(to bottom, transparent, var(--bg) var(--s3)); }
 .try-note { text-align: center; }
+.film { margin-top: var(--gap); }
 
 /* ---------- under it: the way to start one, for whoever wants to ask their friends. From an invite it is the sign-up, right under the
    headline, and open ---------- */
@@ -811,6 +812,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
       <div class="try" id="try" hidden>
         <div class="try-foot"><a class="btn primary block" id="try-go" href="answer.html?demo=1&amp;lang=en" data-t="land.try_go">Try it with your own AI</a></div>
         <p class="note quiet try-note" data-t="land.try_note">One minute. No sign-up. Works on a phone.</p>
+        <p class="note try-note film"><a class="link" id="film-go" href="demo.html?lang=en" data-t="land.film_go">Or watch the story first</a></p>
       </div>
 
       <div class="after" id="after">
@@ -1148,6 +1150,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
   const demo = $("demo");
   const tryOut = $("try");
   const tryGo = $("try-go");
+  const filmGo = $("film-go");
   const signupCard = $("signup-card");
   const existingUser = $("existing-user");
   const returningEntry = $("returning-entry");
@@ -3718,7 +3721,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
       b2_h: "The group reads", b2: "I’d rather keep it cheap this time.", b3_h: "The plan changes", was: "Ski resort", was_p: "1,650 each",
       now: "Shared cabin, drive up, cook in", now_p: "about 800 each",
       // the one thing to try
-      try_go: "Try it with your own AI", try_note: "One minute. No sign-up. Works on a phone.",
+      try_go: "Try it with your own AI", try_note: "One minute. No sign-up. Works on a phone.", film_go: "Or watch the story first",
       // opened from an invite
       invitation: "Invitation", kind_trip: "Trip", kind_meeting: "Meeting", kind_general: "General", checking: "Checking your invite…",
       invite_lead: "Tell your own AI what you want and what you can’t do. It posts only what you approve, and the group decides together.", invited_to: "You’re invited to {room}",
@@ -3836,7 +3839,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
       demo_name: "举个例子，人是虚构的", b1_h: "只有 Sam 的 AI 听到", b1: "我现在没工作，别告诉他们。", b2_h: "群里看到", b2: "这次我想省一点。",
       b3_h: "方案跟着变", was: "滑雪度假村", was_p: "每人 1,650", now: "合租小木屋，开车去，自己做饭", now_p: "每人约 800",
       // the one thing to try
-      try_go: "用你自己的 AI 试一下", try_note: "一分钟，不用注册，手机就行。",
+      try_go: "用你自己的 AI 试一下", try_note: "一分钟，不用注册，手机就行。", film_go: "先看个小故事",
       // opened from an invite
       invitation: "邀请", kind_trip: "旅行", kind_meeting: "聚会", kind_general: "其他", checking: "正在查看你的邀请…", invite_lead: "想要什么、什么不行，跟自己的 AI 说。它只发你同意的内容，大家一起定。",
       invited_to: "邀请你加入{room}", invited_plain: "有人邀请你加入一个 Rendezvous 房间", title_join: "加入{room}", say_found: "找到邀请了。邀请你加入{room}。", dead_t: "这个邀请链接用不了。",
@@ -3908,8 +3911,9 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     if (view !== "rooms") drawTitle();
     // what say() wrote last: in this order, because the lines above write the nodes that depend on more than their words
     for (const [node, [key, parts]] of saidNow) node.textContent = landText(key, parts);
-    // the try-out opens in the language of this page
+    // the try-out and the story open in the language of this page
     tryGo.setAttribute("href", "answer.html?demo=1&lang=" + lang);
+    filmGo.setAttribute("href", "demo.html?lang=" + lang);
     syncSteps();
   });
 
