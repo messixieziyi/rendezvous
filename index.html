@@ -24,12 +24,12 @@
   fetches PROD_API_BASE, script-src admits nothing but the hashed script, and a loopback origin can only reach the
   visitor's own machine, so it is no channel to send anything off it.
 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kzBJkqpQZgvYAgxVEO8GyXFIz/sv6x0Xq3dXmOIFCgk='; style-src 'sha256-GXwCLl//x2ut1pZxmbxZxOE0Isji1MKsl78J/ODdoL8='; img-src data:; connect-src https://zufosnvjijhqeepvawhi.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WWmpQHN6AREjE2ajaGqqbcmrVgZbPipEdzWS0tAM4lc='; style-src 'sha256-z5GEXUyCLXjkFx3v1J/C80wX91FGvS7AkKK5r7uTPrY='; img-src data: 'self'; connect-src https://zufosnvjijhqeepvawhi.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f5f5f8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141419" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#dce8f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2f2760" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Tell your own AI what’s hard to say. It writes one line you can send to the group, and the plan can change to fit you.">
 <!-- Link previews (chat apps unfurl every link to this page, invites too). Static on purpose: never a room title, which is text
      someone else chose. No og:url: some apps then share that address in place of the invite somebody pasted. -->
@@ -44,6 +44,8 @@
 <title>Your AI knows why. Your friends don’t have to. · Rendezvous</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ddd7ff'/%3E%3Cstop offset='1' stop-color='%238f7fff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%2308080b'/%3E%3Ccircle cx='12.75' cy='16' r='6.25' fill='none' stroke='%23ededf0' stroke-width='1.6'/%3E%3Ccircle cx='19.25' cy='16' r='6.25' fill='none' stroke='%23ededf0' stroke-width='1.6'/%3E%3Cpath d='M16 10.66A6.25 6.25 0 0 1 16 21.34A6.25 6.25 0 0 1 16 10.66Z' fill='url(%23g)'/%3E%3C/svg%3E">
 <style>
+@view-transition { navigation: auto; } /* from page to page without a cut, where the browser can */
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 /* ==================== 1. TOKENS: shared, changed by agreement only ====================
    The Apple-like system of docs/design/inputs/apple. Every other rule uses these names. The breakpoints, 600 and 960 px, and
    the one card width, 520 px, at which a card sets things side by side, are written out: a media query can't read a variable.
@@ -54,25 +56,30 @@
    The short rules under the list say which look is on: light, unless the system asks for dark, until the switch in the
    header puts data-look="light" or "dark" on <html> (the script: "the day and night switch"). Paper is always light. */
 :root {
-  --bg: var(--dark, #141419) var(--light, #f5f5f8); /* the page */
-  --card: var(--dark, #24242b) var(--light, #ffffff); /* a card on it */
-  --text: var(--dark, #f5f5f7) var(--light, #1c1c1e);
-  --text-2: var(--dark, #c1c1cb) var(--light, #52525b); /* quieter: labels, captions */
-  --fill: var(--dark, rgba(118, 118, 128, .32)) var(--light, rgba(118, 118, 128, .16)); /* behind a name, a field to copy from, a grey button */
-  --name-bg: var(--dark, rgba(190, 190, 205, .12)) var(--light, rgba(90, 90, 105, .08));
-  --track: var(--dark, #48484a) var(--light, #dcdce1); /* a line in a drawing with nothing on it */
+  --bg: var(--dark, #2f2760) var(--light, #dce8f5); /* the page */
+  --card: var(--dark, rgba(38, 30, 88, .86)) var(--light, rgba(255, 255, 255, .9)); /* a card on it */
+  --text: var(--dark, #ffffff) var(--light, #16203a);
+  --text-2: var(--dark, #d9d5f0) var(--light, #3f4963); /* quieter: labels, captions */
+  --fill: var(--dark, rgba(255, 255, 255, .16)) var(--light, rgba(40, 52, 100, .1)); /* behind a name, a field to copy from, a grey button */
+  --name-bg: var(--dark, rgba(255, 255, 255, .12)) var(--light, rgba(40, 52, 100, .08));
+  --track: var(--dark, #5d5594) var(--light, #cfd7e6); /* a line in a drawing with nothing on it */
   --some: var(--dark, #8e8e93) var(--light, #8e8e93); /* a line that holds for some, not for all */
-  --accent: var(--dark, #bfb6ff) var(--light, #543dcc); /* everybody together; and everything to tap that is not a filled or grey button */
-  --accent-fill: var(--dark, #624aea) var(--light, #5b45e0); /* behind the one main button */
-  --on-accent: var(--dark, #ffffff) var(--light, #ffffff);
-  --accent-soft: var(--dark, rgba(169, 156, 255, .14)) var(--light, rgba(91, 69, 224, .1));
-  --warn: var(--dark, #ffb560) var(--light, #984100); /* over the range, a no, an error; always with a word */
+  --accent: var(--dark, #d3ccff) var(--light, #4a35c9); /* everybody together; and everything to tap that is not a filled or grey button */
+  --accent-fill: var(--dark, #ffffff) var(--light, #5b45e0); /* behind the one main button */
+  --on-accent: var(--dark, #4a35c9) var(--light, #ffffff);
+  --accent-soft: var(--dark, rgba(190, 178, 255, .2)) var(--light, rgba(91, 69, 224, .12));
+  --warn: var(--dark, #ffcf8f) var(--light, #8f3d00); /* over the range, a no, an error; always with a word */
   --thumb: var(--dark, #54545f) var(--light, #ffffff); /* the chosen segment */
-  --field-edge: var(--dark, #7c7c80) var(--light, #86868b); /* the edge of a text field, the axis of the money line */
-  --sep: var(--dark, rgba(84, 84, 88, .65)) var(--light, rgba(60, 60, 67, .29)); /* a hairline */
-  --bar-bg: var(--dark, rgba(20, 20, 25, .94)) var(--light, rgba(245, 245, 248, .94)); /* the bar that stays at the top */
+  --field-edge: var(--dark, #a59fd0) var(--light, #7b839b); /* the edge of a text field, the axis of the money line */
+  --sep: var(--dark, rgba(255, 255, 255, .2)) var(--light, rgba(40, 52, 100, .2)); /* a hairline */
+  --bar-bg: var(--dark, rgba(47, 39, 96, .8)) var(--light, rgba(220, 232, 245, .84)); /* the bar that stays at the top */
   --scrim: var(--dark, rgba(0, 0, 0, .6)) var(--light, rgba(0, 0, 0, .4)); /* over the page, while a sheet is open on it */
   --shadow-float: var(--dark, 0 1px 3px rgba(0, 0, 0, .3)) var(--light, 0 1px 3px rgba(0, 0, 0, .12), 0 0 0 .5px rgba(0, 0, 0, .04));
+  /* the view behind every page: the mountain of the story, out of focus. By day in the light look, at dusk in the dark one */
+  --view: var(--dark, linear-gradient(rgba(34, 26, 82, .62), rgba(34, 26, 82, .5) 45%, rgba(34, 26, 82, .62)), url(data:image/webp;base64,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)) var(--light, linear-gradient(rgba(226, 237, 249, .5), rgba(236, 243, 251, .55) 45%, rgba(244, 247, 252, .7)), url(data:image/webp;base64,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));
+  --haze: var(--dark, linear-gradient(rgba(40, 32, 96, .78), rgba(40, 32, 96, .5) 34%, transparent 60%)) var(--light, linear-gradient(rgba(196, 220, 242, .92), rgba(212, 229, 245, .72) 34%, transparent 60%));
+  --foot: var(--dark, linear-gradient(transparent 58%, rgba(38, 30, 88, .74) 84%)) var(--light, linear-gradient(transparent, transparent)); /* the snow at the foot, where the small links stand, lies in the shade at dusk */
+  --view-far: var(--dark, url(scene.webp)) var(--light, url(scene-day.webp));
   /* the look that is on, as a word: the script reads it to mark the button that is on */
   --look: var(--dark, dark) var(--light, light);
 }
@@ -97,7 +104,7 @@
   --row: 48px; --seg: 32px; --icon: 20px; --icon-s: 16px; --stroke: 2; --stroke-s: 2.5; --mark: 24px;
   --bar: 8px; --bar-thin: 2px; --key: 16px; --ring: 2px; --name-lift: 1px; --field-line: 1px; --hair: .5px;
   /* RADII. Corners grow with the thing: a line, a tag, a control, a card. */
-  --r-bar: 4px; --r-tag: 8px; --r-ctl: 12px; --r-card: 16px;
+  --r-bar: 4px; --r-tag: 8px; --r-ctl: 14px; --r-card: 22px; --r-pill: 25px;
   --bar-blur: saturate(180%) blur(20px);
   --quick: .18s ease-out;
 }
@@ -110,6 +117,9 @@
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: var(--row); }
 body { margin: 0; background: var(--bg); color: var(--text); font: var(--w-regular) var(--fs-body)/var(--lh-body) var(--font); font-synthesis: none; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 [hidden] { display: none !important; }
+/* the view stands still behind everything, as high as the window with a phone's bars away */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; height: 100vh; height: 100lvh; background: var(--view); background-position: 50% 70%; background-size: cover; }
+@media print { body::before { content: none; } }
 h1, h2, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 p, dd, li { text-wrap: pretty; }
 ul, ol { list-style: none; }
@@ -135,6 +145,7 @@ a { color: var(--accent); text-decoration: none; }
 .top-r { flex: none; display: flex; align-items: center; gap: var(--s2); }
 /* the one link that changes the language, named in the other language */
 .lang-link { display: inline-flex; align-items: center; justify-content: center; min-width: var(--row); min-height: var(--row); font-size: var(--fs-sub); line-height: var(--lh-sub); }
+.link.lang-link { color: var(--text); } /* on the picture itself, as the links at the foot */
 @media (max-width: 359px) { .top, .top-r { gap: var(--s1); } .brand { --mark: var(--s5); gap: var(--s1); } }
 /* without JavaScript neither can do anything: the look is the system's and the words are English */
 @media (scripting: none) { .seg.look, .lang-link { display: none; } }
@@ -146,7 +157,7 @@ a { color: var(--accent); text-decoration: none; }
 main { display: flex; flex-direction: column; outline: none; }
 .view { width: 100%; max-width: var(--measure); margin: 0 auto; }
 .foot { display: flex; flex-wrap: wrap; column-gap: var(--s5); width: 100%; max-width: var(--measure); margin: var(--s4) auto 0; padding: 0 var(--pad-card) var(--s5); }
-.foot button { min-width: var(--row); min-height: var(--row); font-size: var(--fs-sub); line-height: var(--lh-sub); color: var(--accent); }
+.foot button { min-width: var(--row); min-height: var(--row); font-size: var(--fs-sub); line-height: var(--lh-sub); color: var(--text); }
 @media (min-width: 960px) { .top, .view, .foot { max-width: none; } }
 
 /* a segmented control: the day and night switch, the choice of an AI */
@@ -161,6 +172,7 @@ main { display: flex; flex-direction: column; outline: none; }
 .nav { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); align-items: center; column-gap: var(--s4); min-height: var(--row); }
 .nav::before { content: ""; position: absolute; inset: 0 calc(var(--pad) * -1); z-index: -1; border-bottom: var(--hair) solid transparent; background: var(--bar-bg); -webkit-backdrop-filter: var(--bar-blur); backdrop-filter: var(--bar-blur); transition: border-color var(--quick); }
 .nav.stuck::before { border-bottom-color: var(--sep); }
+.nav:not(.stuck)::before { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .nav > .link { justify-self: start; }
 .nav > .nav-r { grid-column: 3; justify-self: end; min-width: var(--row); justify-content: flex-end; }
 /* the short title, on one line. The page's own words give way with three dots; quoted words are cut by the script,
@@ -218,7 +230,7 @@ main { display: flex; flex-direction: column; outline: none; }
 .rv-fig .rv-person { vertical-align: top; }
 
 /* buttons: one height, one radius. Filled for the one main step, grey for the rest. */
-.btn { display: inline-flex; max-width: 100%; overflow-wrap: anywhere; align-items: center; justify-content: center; gap: var(--s2); min-height: var(--row); padding: 0 var(--s4); border-radius: var(--r-ctl); background: var(--fill); color: var(--accent); font-weight: var(--w-strong); text-wrap: balance; }
+.btn { display: inline-flex; max-width: 100%; overflow-wrap: anywhere; align-items: center; justify-content: center; gap: var(--s2); min-height: var(--row); padding: 0 var(--s4); border-radius: var(--r-pill); background: var(--fill); color: var(--accent); font-weight: var(--w-strong); text-wrap: balance; }
 .btn.primary { background: var(--accent-fill); color: var(--on-accent); }
 .btn.block { display: flex; width: 100%; }
 .btn[aria-disabled="true"] { color: var(--text-2); background: var(--fill); cursor: not-allowed; }
@@ -439,8 +451,12 @@ main { display: flex; flex-direction: column; outline: none; }
    Its phone, touch and forced-colour rules stay inside. */
 
 /* ---------- views, fields and notes ---------- */
-.view.enter, .panel.enter, dialog[open] { animation: enter var(--quick); }
+.panel.enter, dialog[open] { animation: enter var(--quick); }
+.view.enter > * { animation: rise .6s cubic-bezier(.2, .7, .2, 1) both; }
+.view.enter > * + * { animation-delay: .07s; }
+.view.enter > .nav { animation: none; }
 @keyframes enter { from { transform: translateY(var(--s1)); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 .head { margin-top: var(--s4); }
 .nav:not([hidden]) + .head, .dots:not([hidden]) ~ .view > .head { margin-top: var(--s1); }
 #headline .line { display: block; }
@@ -491,6 +507,7 @@ main { display: flex; flex-direction: column; outline: none; }
 
 /* ---------- the first screen: the theme in one line, an example of it, the one thing to try ---------- */
 #headline .line + .line, #headline .theirs { color: var(--accent); }
+#headline .theirs { display: block; } /* the group's title has a line of its own */
 .lead.first { color: var(--text); }
 .lead-note { text-wrap: balance; max-width: var(--measure); margin-top: var(--s2); font-size: var(--fs-note); line-height: var(--lh-note); color: var(--text-2); }
 .kicker { display: flex; gap: var(--s2); font-size: var(--fs-sub); line-height: var(--lh-sub); color: var(--text-2); }
@@ -500,33 +517,31 @@ main { display: flex; flex-direction: column; outline: none; }
   #headline:has(.line):lang(en) { font-size: clamp(21px, 7.3vw, 34px); line-height: 1.2; } /* its longer line fits, and both are as large */
 }
 
-/* the example: three cards, one after the other. What Sam says to his own AI stands at the right on the accent's ground, what the
-   group reads at the left on a grey one, as in any chat; then the plan, the old one struck out */
-.demo { margin-top: var(--gap); }
-.beats { display: grid; gap: var(--s2); }
-.beat { display: grid; gap: var(--s1); padding-block: var(--s3); font-size: var(--fs-body); line-height: var(--lh-body); }
-.beat-h { margin: 0; font-size: var(--fs-sub); line-height: var(--lh-sub); font-weight: var(--w-strong); }
-.bubble { justify-self: start; max-width: 100%; padding: var(--s2) var(--s3); border-radius: var(--r-card) var(--r-card) var(--r-card) var(--r-bar); background: var(--fill); }
-.b1 .bubble { justify-self: end; border-radius: var(--r-card) var(--r-card) var(--r-bar) var(--r-card); background: var(--accent-soft); color: var(--accent); }
-.opt { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s2); }
-.was { font-size: var(--fs-sub); line-height: var(--lh-sub); color: var(--text-2); }
-.now { font-weight: var(--w-strong); }
-.now .num { color: var(--accent); }
-/* it plays once, when the page opens: each part comes in after the one before it. All of it is there without this */
-.b1 .bubble { animation: beat-1 3.4s ease-out; }
-.b2 .bubble { animation: beat-2 3.4s ease-out; }
-.was s { animation: struck 3.4s ease-out; }
-.now { animation: beat-3 3.4s ease-out; }
-@keyframes beat-1 { 0%, 8% { opacity: 0; transform: translateY(var(--s2)); } 16% { opacity: 1; transform: none; } }
-@keyframes beat-2 { 0%, 42% { opacity: 0; transform: translateY(var(--s2)); } 50% { opacity: 1; transform: none; } }
-@keyframes struck { 0%, 72% { color: var(--text); text-decoration-color: transparent; } 80% { color: var(--text-2); text-decoration-color: currentColor; } }
-@keyframes beat-3 { 0%, 80% { opacity: 0; transform: translateY(var(--s2)); } 90% { opacity: 1; transform: none; } }
-
-/* the one button. On a phone it is held at the bottom of the screen while the example runs on under it, on the page's own ground */
-.try { display: contents; }
-.try-foot { position: sticky; bottom: 0; z-index: 1; margin: 0 calc(var(--pad) * -1); padding: var(--gap) var(--pad) var(--s2); background: linear-gradient(to bottom, transparent, var(--bg) var(--s3)); }
-.try-note { text-align: center; }
-.film { margin-top: var(--gap); }
+/* ---------- the first page is a picture: the mountain of the story, sharp, one line in its sky and the two ways on at its foot ---------- */
+.far { position: fixed; inset: 0; z-index: -1; height: 100vh; height: 100lvh; background: var(--foot), var(--view-far) 50% 70% / cover; opacity: 0; transform: scale(1.03); transition: opacity .9s ease, transform 1.4s cubic-bezier(.2, .7, .2, 1); }
+.at-home .far { opacity: 1; transform: none; }
+.at-home main, .at-home #hero { display: flex; flex-direction: column; flex: 1; }
+.at-home #hero > .head { margin-top: clamp(8px, 5vh, 56px); text-align: center; }
+.at-home #headline { font-size: clamp(30px, 8.4vw, 54px); line-height: 1.16; letter-spacing: -.01em; }
+.at-home #headline:lang(en) { font-size: clamp(25px, 7.2vw, 54px); }
+.at-home #headline .line + .line { color: inherit; }
+.at-home .lead { max-width: 30em; margin: var(--s3) auto 0; text-wrap: balance; }
+.try { display: grid; gap: var(--s3); width: 100%; max-width: 380px; margin: auto auto 0; padding-top: 22vh; }
+.try[hidden] { display: none; }
+.try .btn:not(.primary) { background: var(--card); }
+.try-more { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 0 var(--s4); font-size: var(--fs-sub); line-height: var(--row); }
+.at-home .foot { margin-top: 0; padding-bottom: 0; }
+main:not(:has(> #rooms-view:not([hidden]))) ~ .foot { justify-content: center; }
+main:has(> #hero.starting:not([hidden])) ~ .foot { margin-top: var(--s3); }
+@media (min-width: 700px) {
+  /* the sky is low on a wide screen: some haze behind the words */
+  .far { background: var(--foot), var(--haze), var(--view-far) 50% 80% / cover; }
+  .at-home #hero > .head { margin-top: clamp(0px, 3vh, 40px); }
+  .at-home #headline, .at-home #headline:lang(en) { font-size: clamp(36px, 3.6vw, 52px); }
+}
+/* a short phone: the words reach down to the peaks */
+@media (max-width: 699px) and (max-height: 700px) { .far { background: var(--foot), var(--haze), var(--view-far) 50% 70% / cover; } }
+.at-home .colophon { margin-top: 0; padding-bottom: var(--s4); text-align: center; }
 
 /* ---------- under it: the way to start one, for whoever wants to ask their friends. From an invite it is the sign-up, right under the
    headline, and open ---------- */
@@ -534,10 +549,8 @@ main { display: flex; flex-direction: column; outline: none; }
 .plain { display: grid; gap: var(--s2); max-width: var(--measure); margin: 0 var(--pad-card); font-size: var(--fs-sub); line-height: var(--lh-sub); }
 .plain p + p { color: var(--text-2); }
 .plain .link { white-space: nowrap; }
-.signup { scroll-margin-top: var(--s4); }
 .form-head { display: grid; gap: var(--s2); margin-bottom: var(--s2); }
 .form-h { text-wrap: balance; font-size: var(--fs-head); line-height: var(--lh-head); font-weight: var(--w-strong); outline: none; }
-#start-open .btn { margin-top: 0; }
 .invited > .signup { margin-top: var(--gap); }
 /* the two ways on for somebody who has a link: each is a row of its own height to tap, so neither covers the other */
 .returning { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s2); }
@@ -559,30 +572,18 @@ main { display: flex; flex-direction: column; outline: none; }
 }
 /* Shown once the form is in use: it matters only to someone about to create an account. */
 #hero:not(.engaged) .on-engage { display: none; }
-.colophon { width: 100%; max-width: calc(var(--measure) + var(--pad) * 2); margin: calc(var(--s5) * -1) auto 0; padding: 0 calc(var(--pad) + var(--pad-card)) var(--s6); font-size: var(--fs-note); line-height: var(--lh-note); color: var(--text-2); }
+.colophon { text-align: center; width: 100%; max-width: calc(var(--measure) + var(--pad) * 2); margin: calc(var(--s5) * -1) auto 0; padding: 0 calc(var(--pad) + var(--pad-card)) var(--s6); font-size: var(--fs-note); line-height: var(--lh-note); color: var(--text-2); }
+.starting .after { margin-top: var(--s2); }
+.starting .signup { gap: var(--s4); }
+.starting .form-h, .step > .head .title { font-size: var(--fs-title); line-height: var(--lh-title); font-weight: var(--w-title); }
+.starting #signup-form { padding: clamp(20px, 6cqw, 28px); }
+#start-fields { margin-top: var(--s2); }
+#start-fields .btn + .btn { margin-top: 0; }
+#hero.starting, .step { width: 100%; max-width: var(--measure); margin-inline: auto; }
 @media (min-width: 960px) {
-  /* two columns: the words and the button at the left, the example at the right; under them the way to start one, as wide as both */
-  #hero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--gap) * 2); }
-  #hero:not(.invited) { grid-template-rows: 1fr 1fr auto; margin-top: var(--s6); }
-  #hero:not(.invited) > .head { align-self: end; margin-top: 0; }
-  #hero:not(.invited) #headline { font-size: clamp(32px, 3.3vw, 42px); line-height: 1.16; }
-  .demo { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
-  .beats { gap: var(--s3); }
-  .beat { gap: var(--s2); padding-block: var(--s4); }
-  .was { font-size: var(--fs-body); line-height: var(--lh-body); }
-  .try { grid-column: 1; grid-row: 2; display: block; }
-  .try-foot { position: static; margin: 0; padding: var(--gap) 0 var(--s2); background: none; }
-  .try-note { text-align: left; }
-  .opt { justify-content: space-between; }
-  .after { grid-column: 1 / -1; margin-top: var(--s6); }
-  #hero:not(.invited) #signup-form { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--gap) * 2); align-items: start; }
-  #hero:not(.invited) #start-open { align-self: center; }
-  #hero:not(.invited) .form-head { margin-bottom: 0; }
-  .returning { margin-inline: 0; }
-  .returning > span:first-child { color: var(--text); font-weight: var(--w-strong); }
-  /* the foot begins where the cards do, and the last line follows it at once, however high the window is */
-  .page:has(#hero:not([hidden])) { min-height: 0; }
-  main:has(> #hero:not([hidden])) ~ .foot { padding-inline: 0; }
+  .step > .head { margin-top: 4vh; }
+  #hero.starting { margin-top: 5vh; }
+  .invited { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--gap) * 2); }
   .colophon { max-width: calc(var(--page) + var(--pad) * 2); padding-inline: var(--pad); }
   /* opened from an invite: what it is for and how it treats a budget at the left, the sign-up at the right */
   .invited { grid-template-rows: auto 1fr; align-items: start; }
@@ -595,18 +596,6 @@ main { display: flex; flex-direction: column; outline: none; }
 /* ---------- a view of words: one column, as wide as a line reads well ---------- */
 .sheet { max-width: var(--measure); margin-top: var(--s4); }
 .prose { display: grid; gap: var(--s3); }
-/* the way through the setup: three dots on a hairline */
-.dots { display: flex; align-items: center; width: 100%; max-width: var(--measure); min-height: var(--row); margin: 0 auto; }
-.dots li { position: relative; width: var(--s2); height: var(--s2); flex: none; border-radius: 50%; box-shadow: inset 0 0 0 var(--field-line) var(--field-edge); }
-.dots li + li { margin-left: var(--s5); }
-.dots li + li::before { content: ""; position: absolute; top: calc((var(--s2) - var(--field-line)) / 2); right: calc(100% + var(--s1)); width: var(--s4); height: var(--field-line); background: var(--sep); }
-.dots li.done { background: var(--text-2); box-shadow: none; }
-.dots li[aria-current="step"] { background: var(--accent); box-shadow: 0 0 0 var(--s1) var(--accent-soft); }
-@media (min-width: 960px) {
-  .dots { max-width: none; }
-  /* a view of one column stands in the middle of a wide screen, with its dots over it and the links of the foot under it */
-  #success, #returning-view, .dots:has(~ #success:not([hidden])), main:has(> #success:not([hidden]), > #returning-view:not([hidden]), > #rooms-view:not(.one, [hidden])) ~ .foot { max-width: var(--measure); }
-}
 /* the link, shown once */
 .well-h > :last-child { color: var(--text); font-weight: var(--w-strong); }
 .well-h { margin-bottom: var(--s2); display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--s3); font-size: var(--fs-note); line-height: var(--lh-note); color: var(--text-2); }
@@ -619,6 +608,27 @@ main { display: flex; flex-direction: column; outline: none; }
 #saved-other-row { text-align: center; }
 .save-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .save-actions .btn { flex: 1 1 auto; }
+
+/* ---------- Claude is open with everything filled in: the three things to press there, one after the other ---------- */
+.press { display: flex; align-items: center; gap: var(--s5); padding: var(--s1) 0; }
+.press li { position: relative; flex: 1; padding: var(--s3) var(--s1); border-radius: var(--r-ctl); background: var(--fill); text-align: center; font-size: var(--fs-sub); line-height: var(--lh-sub); font-weight: var(--w-strong); white-space: nowrap; animation: press 4.8s ease-in-out infinite; }
+.press li:nth-child(2) { font-weight: 400; animation: none; color: var(--text-2); }
+.press li:nth-child(3) { animation-delay: 1.6s; }
+.press li + li::before { content: ""; position: absolute; top: 50%; right: calc(100% + var(--s5) / 2 - 3px); width: 6px; height: 6px; border: solid var(--text-2); border-width: 1.5px 1.5px 0 0; transform: translateY(-50%) rotate(45deg); }
+@keyframes press { 0%, 40%, 100% { background: var(--fill); color: inherit; } 12%, 26% { background: var(--accent-fill); color: var(--on-accent); } }
+.in-claude { display: grid; gap: var(--s3); }
+.in-claude .sub { text-align: center; }
+.swap { text-align: center; }
+.by-hand { margin: var(--s2) 0; }
+.more .by-hand > summary { display: inline-flex; min-height: 0; padding: 0; list-style: none; cursor: pointer; }
+.by-hand > summary::-webkit-details-marker { display: none; }
+.by-hand > div { padding: var(--s2) 0 var(--s3); }
+/* the one sentence to say, as it will stand in the chat */
+.say-it { display: grid; gap: var(--s4); }
+.mine { justify-self: end; max-width: 94%; padding: var(--s3) var(--s4); border-radius: var(--r-card) var(--r-card) var(--r-bar) var(--r-card); background: var(--accent-soft); text-wrap: pretty; }
+.done-desk { text-align: center; }
+.ends { text-align: center; }
+#link-text { max-height: 15em; overflow-y: auto; overscroll-behavior: contain; white-space: pre-line; overflow-wrap: anywhere; }
 
 /* ---------- the steps to connect an AI ---------- */
 /* the control is 32 high and is tapped in a row of 48, so the row that scrolls it keeps that height */
@@ -675,8 +685,14 @@ main { display: flex; flex-direction: column; outline: none; }
 .status-row.done .tk .i { display: block; }
 .status-row .if-done, .status-row.done .if-pending { display: none; }
 .status-row.done .if-done { display: inline; color: var(--text); }
-#check-slot, #done-check-slot { display: contents; }
-#check-slot .status-row:not(#status-connect) { display: none; }
+#check-slot { display: contents; }
+#check-slot .status-row:not(#status-connect), #status-title:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#status-check { padding: var(--s1) var(--pad-card); background: none; }
+#status-connect { justify-content: center; }
+#status-connect:not(.done) .tk { width: 14px; height: 14px; margin: 3px; box-shadow: none; background: radial-gradient(circle at 35% 30%, #fff, #b9aefc 38%, #6a55f0); animation: wait 2.4s ease-in-out infinite; }
+#status-check .status-privacy, #status-check .status-note { text-align: center; }
+#status-check .actions { justify-content: center; }
+@keyframes wait { 50% { transform: scale(1.35); opacity: .7; } }
 .status .actions { margin-top: 0; }
 @media (max-width: 599px) {
   #connect-view .actions .btn { width: 100%; }
@@ -685,13 +701,11 @@ main { display: flex; flex-direction: column; outline: none; }
 .status-note:empty { display: none; }
 .okmark { display: block; width: var(--row); height: var(--row); margin-bottom: var(--s3); color: var(--accent); }
 
-/* under "Your AI is connected." the question is for a screen reader alone */
-#done-check-slot .status-title:not(:focus) { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- How it works, Privacy, Lost your link: over the page, so that a link shown once is never lost under them.
    On a phone each fills the screen as a view of its own; on a wider screen it is a sheet in the middle ---------- */
 dialog { width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0 var(--pad) var(--s5); border: 0; background: var(--bg); color: var(--text); overflow-y: auto; overscroll-behavior: contain; }
-dialog::backdrop { background: var(--bar-bg, rgba(20, 20, 25, .94)); }
+dialog::backdrop { background: var(--bar-bg, rgba(0, 0, 0, .5)); }
 dialog .head { margin-top: var(--s1); }
 dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh-body); }
 @media (min-width: 600px) { dialog::backdrop { background: var(--scrim, rgba(0, 0, 0, .4)); } dialog { width: min(var(--measure), calc(100vw - var(--s6) * 2)); height: fit-content; max-height: calc(100vh - var(--s6) * 2); margin: auto; border-radius: var(--r-card); box-shadow: var(--shadow-float); } }
@@ -748,6 +762,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
 </svg>
 <a class="skip" href="#main" data-t="frame.skip">Skip to content</a>
 
+<div class="far" aria-hidden="true"></div>
 <div class="page">
   <header class="top">
     <span class="brand"><svg class="mark" viewBox="5.5 5.5 21 21" aria-hidden="true" focusable="false"><path class="lens" d="M16 10.66A6.25 6.25 0 0 1 16 21.34A6.25 6.25 0 0 1 16 10.66Z"/><circle class="ring" cx="12.75" cy="16" r="6.25"/><circle class="ring" cx="19.25" cy="16" r="6.25"/></svg>Rendezvous</span>
@@ -764,15 +779,10 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
   <main id="main" tabindex="-1">
     <noscript><p class="card noscript">JavaScript is needed to sign up. Please enable it for this page and reload.</p></noscript>
 
-    <ol class="dots" id="progress" aria-label="Setup progress" data-t-label="land.pr_label" hidden>
-      <li class="done"><span class="sr-only" data-t="land.pr_account">Account, done</span></li>
-      <li id="step-save" aria-current="step"><span class="sr-only" data-t="land.pr_save">Save link</span><span class="sr-only state">, current step</span></li>
-      <li id="step-connect"><span class="sr-only" data-t="land.pr_connect">Connect AI</span><span class="sr-only state"></span></li>
-    </ol>
-
     <!-- 1 · the first page: what this is, an example, the try-out, and the way to start one. From an invite there is only the
          invite and the sign-up (setInviteState): the example and the try-out wait hidden until the script knows there is none -->
     <section class="view" id="hero" aria-labelledby="headline">
+      <div class="nav" id="start-back" hidden><button type="button" class="link" id="start-back-btn"><svg class="i chev" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg><span data-t="frame.back">Back</span></button></div>
       <div class="head" id="intro" aria-busy="false">
         <p class="kicker" id="kicker" hidden></p>
         <h1 class="title" id="headline" tabindex="-1"><span class="line" data-t="land.h1a">Your AI knows why.</span> <span class="line" data-t="land.h1b">Your friends don’t have to.</span></h1>
@@ -794,25 +804,12 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
         </div>
       </div>
 
-      <!-- the example: one thing somebody told their AI, and what became of it. Plain markup: the stylesheet lets the three parts
-           come in one after the other, once, and everything is on show without that -->
-      <section class="demo" id="demo" aria-labelledby="demo-name" hidden>
-        <h2 class="sec-h" id="demo-name" data-t="land.demo_name">An example, with made-up people</h2>
-        <ol class="beats" role="list">
-          <li class="card beat b1"><h3 class="beat-h" data-t="land.b1_h">Only Sam’s AI hears</h3><p class="bubble" data-t="land.b1">I’m between jobs. Don’t tell them.</p></li>
-          <li class="card beat b2"><h3 class="beat-h" data-t="land.b2_h">The group reads</h3><p class="bubble" data-t="land.b2">I’d rather keep it cheap this time.</p></li>
-          <li class="card beat b3"><h3 class="beat-h" data-t="land.b3_h">The plan changes</h3>
-            <p class="opt was"><s data-t="land.was">Ski resort</s> <s class="num" data-t="land.was_p">1,650 each</s></p>
-            <p class="opt now"><span data-t="land.now">Shared cabin, drive up, cook in</span> <span class="num" data-t="land.now_p">about 800 each</span></p>
-          </li>
-        </ol>
-      </section>
-
-      <!-- the one thing to do here. On a phone the button stays at the bottom of the screen until the page gets to it -->
+      <!-- into the reader's own AI first; the try-out, which only needs copy and paste, comes second. On a phone the other way round: most AI
+           apps take a connector only on a computer (syncHome) -->
       <div class="try" id="try" hidden>
-        <div class="try-foot"><a class="btn primary block" id="try-go" href="answer.html?demo=1&amp;lang=en" data-t="land.try_go">Try it with your own AI</a></div>
-        <p class="note quiet try-note" data-t="land.try_note">One minute. No sign-up. Works on a phone.</p>
-        <p class="note try-note film"><a class="link" id="film-go" href="demo.html?lang=en" data-t="land.film_go">Or watch the story first</a></p>
+        <a class="btn primary block" id="go-setup" href="#start" data-t="land.go_setup">Add it to my AI</a>
+        <a class="btn block" id="try-go" href="answer.html?demo=1&amp;lang=en" data-t="land.try_go">Try it first, nothing to install</a>
+        <p class="try-more"><a class="link" id="film-go" href="demo.html?lang=en" data-t="land.film_go">Watch the story</a><button type="button" class="link" id="have-link" data-t="land.have_link_go">I already have a link</button></p>
       </div>
 
       <div class="after" id="after">
@@ -825,14 +822,12 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
         <div class="stack signup" id="signup-card">
           <div class="aside returning" id="answer-entry" hidden><span data-t="land.no_ai">Rather not connect anything?</span><span class="ways"><a class="link" id="answer-link"><span data-t="land.no_ai_do">Answer on a page, with the AI you already use.</span><svg class="i chev" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg></a></span></div>
           <form class="card form" id="signup-form" method="post" novalidate aria-labelledby="start-h">
-            <div class="form-head"><h2 class="form-h" id="start-h" tabindex="-1" data-t="land.start_h">Start one for your friends</h2><p class="sub quiet" id="start-p" data-t="land.start_p">You need a computer once, to connect your AI. Your friends need only a link: it opens on a phone, with no sign-up, and they use the AI they already have.</p></div>
-            <!-- one button until somebody wants to start: a page that opens with a field to fill in looks like a form -->
-            <p id="start-open"><button type="button" class="btn block" id="start-go" aria-expanded="false" aria-controls="start-fields" data-t="land.start_go">Start one</button></p>
-            <div class="form" id="start-fields" hidden>
+            <div class="form-head"><h2 class="form-h" id="start-h" tabindex="-1" data-t="land.start_h">Add Rendezvous to your AI</h2><p class="sub quiet" id="start-p" data-t="land.start_p">You do this once. Your friends only open a link.</p></div>
+            <div class="form" id="start-fields">
             <div class="field">
-              <div class="label-row"><label for="display-name" data-t="land.name">Your name</label><button type="button" class="link" id="email-toggle" aria-expanded="false" aria-controls="email-field" data-t="land.email_add">+ Email</button></div>
+              <div class="label-row"><label for="display-name" data-t="land.name">Your name</label><button type="button" class="link" id="email-toggle" hidden aria-expanded="false" aria-controls="email-field" data-t="land.email_add">+ Email</button></div>
               <input class="input" id="display-name" name="display_name" type="text" required maxlength="60" autocomplete="nickname" autocapitalize="words" spellcheck="false" aria-describedby="name-hint name-error">
-              <p class="note hint" id="name-hint" data-t="land.name_hint">Your group and their AIs will see it. A first name is plenty.</p>
+              <p class="note hint" id="name-hint" data-t="land.name_hint">Your friends will see it. A first name is plenty.</p>
               <p class="note error" id="name-error" hidden></p>
             </div>
             <div class="field" id="email-field" hidden>
@@ -843,8 +838,9 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
               <details class="more"><summary><span data-t="land.email_more">How your email would be used</span><svg class="i" aria-hidden="true" focusable="false"><use href="#i-open"/></svg></summary><p class="note" id="email-hint" data-t="land.email_long">Email notifications aren’t switched on yet, so for now nothing is sent. If you add an address, it’s kept for when they are, and then used only to tell you that someone posted in one of your rooms, never what they posted. No marketing. Leave it blank if you’d rather not.</p></details>
             </div>
             <div class="form-alert" id="form-alert"></div>
-            <button type="submit" class="btn primary block" id="submit-btn"><span class="spin" aria-hidden="true"></span><span id="submit-label" data-t="land.create">Create my account</span></button>
-            <p class="note" id="needs" data-t="land.needs">For now, it’s only for people in Canada and the US. You’ll need an AI app that can add a custom connector. Easiest on a computer.</p>
+            <button type="submit" class="btn primary block" id="submit-btn"><span class="spin" aria-hidden="true"></span><span id="submit-label" data-t="land.create">Add to Claude</span></button>
+            <button type="button" class="btn block" id="other-btn" data-t="land.other_ai">I use ChatGPT or another AI</button>
+            <p class="note" id="needs" data-t="land.needs">For now, only for people in Canada and the US. Your personal link stays in this browser’s history, so don’t do this on a shared computer.</p>
             <div id="terms-slot" hidden></div>
             </div>
           </form>
@@ -855,63 +851,39 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
       </div>
     </section>
 
-    <!-- 2 · save the link (shown once) -->
-    <section class="view step" id="success" aria-labelledby="success-title" hidden>
+    <!-- 2 · connect. Claude opens by itself with everything filled in, and this page notices when it is done. The steps for other apps are one
+         tap away (#by-app); they stay English in both languages, and Chinese readers get one line about it -->
+    <section class="view step" id="connect-view" aria-labelledby="connect-title" hidden>
+      <div class="nav" id="connect-back" hidden><button type="button" class="link" data-back><svg class="i chev" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg><span data-t="land.back_signup">Back</span></button><p class="nav-t" aria-hidden="true"><span class="own" data-t="land.connect_t">Connect your AI</span></p></div>
       <div class="head">
-        <h1 class="title" id="success-title" tabindex="-1" data-t="land.ok_title">You’re in. Save your personal link.</h1>
-        <p class="lead" id="joined-line" hidden></p>
+        <p class="kicker" id="joined-line" hidden></p>
+        <h1 class="title" id="connect-title" tabindex="-1" data-t="land.add_t">Add it to Claude</h1>
+        <p class="lead" id="connect-lede" data-t="land.add_p">Claude opens with the name and your link filled in. Press these in turn:</p>
       </div>
       <div class="stack sheet">
-        <div class="card prose">
-          <div class="well" id="secret-box" role="group" aria-labelledby="mcp-url-label"><div class="well-h"><span id="mcp-url-label" data-t="land.ok_label">Your personal link</span><span data-t="land.ok_once">Shown once</span></div><p class="url" id="mcp-url"></p></div>
-          <div class="save-actions">
-            <button type="button" class="btn primary" id="copy-url" data-copy="mcp-url" data-copy-name="your MCP URL"><svg class="i ico-copy" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg><svg class="i ico-ok" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span class="label" data-t="land.copy_url">Copy URL</span></button>
-            <button type="button" class="btn primary" id="continue" hidden data-t="land.continue">Continue</button>
-          </div>
-          <p id="saved-other-row"><button type="button" class="link sub" id="saved-other" data-t="land.ok_other">I saved it another way</button></p>
-          <p class="sub" id="danger-fresh" role="note" aria-label="Keep this URL secret" data-t-label="land.ok_role"><strong data-t="land.ok_pw_b">This URL works like a password.</strong><span class="gap" data-t="land.ok_pw">Anyone who has it can act as you in Rendezvous: read your rooms and post in your name. It’s shown only once and can’t be recovered, so save it now (a password manager is ideal). Don’t paste it into group chats or shared documents.</span></p>
+        <div class="card in-claude" id="in-claude">
+          <ol class="press" role="list" lang="en"><li>Continue</li><li>No sign-in</li><li>Add</li></ol>
+          <p class="sub quiet" id="press-note" data-t="land.press_note">“No sign-in” only if Claude asks.</p>
+          <a id="claude-install" class="btn primary block" target="_blank" rel="noopener noreferrer"><span id="claude-install-label" data-t="land.create">Add to Claude</span><span class="sr-only"> (opens in a new tab)</span></a>
+          <p class="sub quiet" id="in-history" data-t="land.in_history" hidden>Your link stays in this browser’s history, so don’t do this on a shared computer.</p>
         </div>
-        <div class="card tip" id="phone-tip" hidden>
-          <svg class="i" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>
-          <div class="prose"><p><strong data-t="land.ok_phone_b">On a phone? Save the link, then finish on a computer.</strong><span class="gap" data-t="land.ok_phone">Most AI apps only let you add a custom connector in a web browser or their desktop app.</span></p><p><span data-t="land.ok_phone_a">On the computer, open the invite link from your group chat again, or go to</span> <span class="addr" id="phone-tip-addr"></span><span data-t="land.ok_phone_z">, and choose “Show me how to connect my AI”.</span></p></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3 · connect your AI. The steps stay English in both languages: their box says so, and Chinese readers get one line about it -->
-    <section class="view step" id="connect-view" aria-labelledby="connect-title" hidden>
-      <div class="nav" id="connect-back" hidden><button type="button" class="link" data-back><svg class="i chev" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg><span data-t="land.back_signup">Back to sign-up</span></button><p class="nav-t" aria-hidden="true"><span class="own" data-t="land.connect_t">Connect your AI</span></p></div>
-      <div class="head">
-        <h1 class="title" id="connect-title" tabindex="-1" data-t="land.connect_t">Connect your AI</h1>
-        <p class="lead" data-t="land.connect_p">Pick the one you use. You’ll see only its steps.</p>
-        <p class="note quiet" data-t-maybe data-t="land.steps_en" hidden></p>
-      </div>
-      <div class="tabs" lang="en"><div class="seg" role="tablist" aria-label="Your AI app" aria-orientation="horizontal">
-        <button type="button" role="tab" id="tab-claude" aria-controls="panel-claude" aria-selected="true">Claude</button>
-        <button type="button" role="tab" id="tab-chatgpt" aria-controls="panel-chatgpt" aria-selected="false" tabindex="-1">ChatGPT</button>
-        <button type="button" role="tab" id="tab-code" aria-controls="panel-code" aria-selected="false" tabindex="-1"><span><span class="long">Claude </span>Code</span></button>
-        <button type="button" role="tab" id="tab-cursor" aria-controls="panel-cursor" aria-selected="false" tabindex="-1">Cursor</button>
-        <button type="button" role="tab" id="tab-other" aria-controls="panel-other" aria-selected="false" tabindex="-1"><span>Other<span class="wide-only"> MCP clients</span></span></button>
-      </div></div>
-      <div class="cols">
+        <div class="stack" id="by-app" hidden>
+          <p class="note quiet" data-t-maybe data-t="land.steps_en" hidden></p>
+          <div class="tabs" lang="en"><div class="seg" role="tablist" aria-label="Your AI app" aria-orientation="horizontal">
+            <button type="button" role="tab" id="tab-chatgpt" aria-controls="panel-chatgpt" aria-selected="true">ChatGPT</button>
+            <button type="button" role="tab" id="tab-code" aria-controls="panel-code" aria-selected="false" tabindex="-1"><span><span class="long">Claude </span>Code</span></button>
+            <button type="button" role="tab" id="tab-cursor" aria-controls="panel-cursor" aria-selected="false" tabindex="-1">Cursor</button>
+            <button type="button" role="tab" id="tab-other" aria-controls="panel-other" aria-selected="false" tabindex="-1"><span>Other<span class="wide-only"> MCP clients</span></span></button>
+          </div></div>
         <div class="stack" lang="en">
-          <div class="panel" role="tabpanel" id="panel-claude" aria-labelledby="tab-claude" tabindex="0">
-            <ol class="card list rows led steps" role="list">
-              <li><span class="n" aria-hidden="true">1</span><div>Open <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener noreferrer">Customize &gt; Connectors<svg class="i small" aria-hidden="true" focusable="false"><use href="#i-ext"/></svg><span class="sr-only"> (opens in a new tab)</span></a> in claude.ai or the Claude desktop app, select <b>Add</b>, then <b>Add custom connector</b>. If it asks for a connector type, choose <b>Web</b>.</div></li>
-              <li><span class="n" aria-hidden="true">2</span><div>Name it <b>Rendezvous</b>, paste your URL as the server URL, and click <b>Continue</b>. If it asks how people sign in, choose <b>No sign-in</b>, then click <b>Add</b>.<div class="well"><div class="well-h"><span>Your link</span><span>Works like a password</span></div><p class="url mcp-link"></p></div><p class="actions url-copy"><button type="button" class="btn" data-copy="mcp-url" data-copy-name="your MCP URL"><svg class="i ico-copy" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg><svg class="i ico-ok" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span class="label">Copy URL</span></button></p></div></li>
-              <li><span class="n" aria-hidden="true">3</span><div>In a chat, click <b>+</b>, open <b>Connectors</b> and make sure Rendezvous is switched on, then just ask.</div></li>
-            </ol>
-            <div class="card list rows"><details class="more"><summary><span>If it doesn't work</span><svg class="i" aria-hidden="true" focusable="false"><use href="#i-open"/></svg></summary><div><p>The Free plan allows one custom connector. On Team or Enterprise plans only an Owner can add custom connectors, and a connector they add appears for everyone in the organization, so don't ask them to add your personal link; use a personal Claude account or Claude Code instead.</p><p class="quiet" id="last-checked">Steps last checked November 2026. Menu names change; look for "Connectors" (Claude) or "Plugins" (ChatGPT).</p></div></details></div>
-          </div>
-
-          <div class="panel" role="tabpanel" id="panel-chatgpt" aria-labelledby="tab-chatgpt" tabindex="0" hidden>
+          <div class="panel" role="tabpanel" id="panel-chatgpt" aria-labelledby="tab-chatgpt" tabindex="0">
             <ol class="card list rows led steps" role="list">
               <li><span class="n" aria-hidden="true">1</span><div>On the web (not the phone app), open <a href="https://chatgpt.com/plugins" target="_blank" rel="noopener noreferrer">chatgpt.com/plugins<svg class="i small" aria-hidden="true" focusable="false"><use href="#i-ext"/></svg><span class="sr-only"> (opens in a new tab)</span></a>, select <b>+</b>, then <b>Add custom MCP server</b>.</div></li>
               <li><span class="n" aria-hidden="true">2</span><div>Name it <b>Rendezvous</b>, paste your URL under <b>Connection</b>, and for authentication choose <b>No authentication</b>; the URL itself is your key.<div class="well"><div class="well-h"><span>Your link</span><span>Works like a password</span></div><p class="url mcp-link"></p></div><p class="actions url-copy"><button type="button" class="btn" data-copy="mcp-url" data-copy-name="your MCP URL"><svg class="i ico-copy" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg><svg class="i ico-ok" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span class="label">Copy URL</span></button></p></div></li>
               <li><span class="n" aria-hidden="true">3</span><div>Select <b>I understand and want to continue</b>, then <b>Create as a plugin</b>, and install it from your plugins list.</div></li>
               <li><span class="n" aria-hidden="true">4</span><div>In a chat, type <b>@</b> and pick <b>Rendezvous</b>. ChatGPT asks you to confirm before it posts anything; approve only what you agreed to share.</div></li>
             </ol>
-            <div class="card list rows"><details class="more"><summary><span>If it doesn't work</span><svg class="i" aria-hidden="true" focusable="false"><use href="#i-open"/></svg></summary><div><p>Custom MCP servers depend on your ChatGPT plan and workspace settings, and setup works on the web, not in the phone app. If ChatGPT can read your room but can't post to it, use Claude (the Free plan allows one custom connector) or Claude Code instead.</p><p class="quiet">Steps last checked November 2026. Menu names change; look for "Connectors" (Claude) or "Plugins" (ChatGPT).</p></div></details></div>
+            <div class="card list rows"><details class="more"><summary><span>If it doesn't work</span><svg class="i" aria-hidden="true" focusable="false"><use href="#i-open"/></svg></summary><div><p>Custom MCP servers depend on your ChatGPT plan and workspace settings, and setup works on the web, not in the phone app. If ChatGPT can read your room but can't post to it, use Claude (the Free plan allows one custom connector) or Claude Code instead.</p><p class="quiet">Steps last checked December 2026. Menu names change; look for "Connectors" (Claude) or "Plugins" (ChatGPT).</p></div></details></div>
           </div>
 
           <div class="panel" role="tabpanel" id="panel-code" aria-labelledby="tab-code" tabindex="0" hidden>
@@ -937,14 +909,13 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
             <div class="card list rows"><details class="more"><summary><span>If it doesn't work</span><svg class="i" aria-hidden="true" focusable="false"><use href="#i-open"/></svg></summary><div><p>Some clients name the field differently (for example <b>serverUrl</b>) or want <b>"type": "http"</b>.</p></div></details></div>
           </div>
         </div>
-
-        <div class="stack">
+        </div>
           <div id="check-slot">
             <section class="card status" id="status-check" aria-labelledby="status-title" hidden>
               <h2 class="status-title" id="status-title" tabindex="-1" data-t="land.st_t">Is your AI connected?</h2>
               <ol class="status-list" id="status-list" role="list">
-                <li class="status-row" id="status-connect"><span class="tk" aria-hidden="true"><svg class="i" focusable="false"><use href="#i-check"/></svg></span><span class="if-pending" data-t="land.st_connect">Add your link to your AI using the steps on this page. This list updates by itself.</span><span class="if-done" data-t="land.st_connect_ok">Connected: your AI has reached Rendezvous.</span></li>
-                <li class="status-row" id="status-used"><span class="tk" aria-hidden="true"><svg class="i" focusable="false"><use href="#i-check"/></svg></span><span class="if-pending" data-t="land.st_used">Then ask your AI something, like one of the prompts on this page.</span><span class="if-done" data-t="land.st_used_ok">Your AI has used Rendezvous.</span></li>
+                <li class="status-row" id="status-connect"><span class="tk" aria-hidden="true"><svg class="i" focusable="false"><use href="#i-check"/></svg></span><span class="if-pending" data-t="land.st_connect">Waiting for your AI. This page notices by itself.</span><span class="if-done" data-t="land.st_connect_ok">Connected: your AI has reached Rendezvous.</span></li>
+                <li class="status-row" id="status-used"><span class="tk" aria-hidden="true"><svg class="i" focusable="false"><use href="#i-check"/></svg></span><span class="if-pending" data-t="land.st_used">Then ask your AI something.</span><span class="if-done" data-t="land.st_used_ok">Your AI has used Rendezvous.</span></li>
                 <li class="status-row" id="status-posted"><span class="tk" aria-hidden="true"><svg class="i" focusable="false"><use href="#i-check"/></svg></span><span class="if-pending" data-t="land.st_posted">If the plan’s dates are still open, ask your AI to add your free times to the room.</span><span class="if-done" data-t="land.st_posted_ok">Your free times are in. Ask your AI later how the plan is going.</span></li>
               </ol>
               <p class="status-note" id="status-note" aria-live="polite"></p>
@@ -955,9 +926,14 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
               <p class="status-privacy" id="status-privacy" data-t="land.st_private">Checking sends your link only to Rendezvous, to see whether your AI has connected. Nothing is stored.</p>
             </section>
           </div>
-          <div class="card list rows"><details class="more" id="first-ask"><summary><span data-t="land.ask_h">What to ask first</span><svg class="i" aria-hidden="true" focusable="false"><use href="#i-open"/></svg></summary><div><div class="well"><p id="prompt-ask"></p></div><p class="actions"><button type="button" class="btn" data-copy="prompt-ask" data-copy-name="the prompt" aria-describedby="prompt-ask"><svg class="i ico-copy" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg><svg class="i ico-ok" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span class="label" data-t="frame.copy">Copy</span></button></p><p class="hint-line" data-t="land.ask_own">You can write to your AI in your own language.</p></div></details></div>
-          <!-- shown only when the server takes notes (stuckAsk) -->
-          <div class="card list rows" id="stuck" hidden><details class="more"><summary><span data-t="land.stuck_h">Stuck? Tell us in one line</span><svg class="i" aria-hidden="true" focusable="false"><use href="#i-open"/></svg></summary><div>
+          <p class="swap"><button type="button" class="link" id="swap-app" data-t="land.other_ai">I use ChatGPT or another AI</button></p>
+          <div class="card list rows" id="cant"><details class="more"><summary><span data-t="land.cant_h">It won’t connect</span><svg class="i" aria-hidden="true" focusable="false"><use href="#i-open"/></svg></summary><div>
+            <p data-t="land.cant_1">Claude’s free plan takes one custom connector. On a Team or Enterprise plan, only an owner can add one, and everyone there then has it. So don’t ask them to add your personal link: use an account of your own.</p>
+            <details class="by-hand" id="claude-manual"><summary class="link" data-t="land.cant_hand">Add it to Claude by hand</summary><div lang="en"><p>Open <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener noreferrer">Customize &gt; Connectors<svg class="i small" aria-hidden="true" focusable="false"><use href="#i-ext"/></svg><span class="sr-only"> (opens in a new tab)</span></a> in claude.ai or the Claude desktop app, select <b>Add</b>, then <b>Add custom connector</b>. If it asks for a connector type, choose <b>Web</b>. Name it <b>Rendezvous</b> and paste your URL as the server URL.</p><div class="well"><div class="well-h"><span>Your link</span><span>Works like a password</span></div><p class="url mcp-link"></p></div><p class="actions url-copy"><button type="button" class="btn" data-copy="mcp-url" data-copy-name="your MCP URL"><svg class="i ico-copy" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg><svg class="i ico-ok" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span class="label">Copy URL</span></button></p></div></details>
+            <p id="no-ai-line" data-t="land.cant_2">No connector at all? Copy one message into your AI instead.</p>
+            <p class="actions"><button type="button" class="btn" id="no-ai-start" data-t="land.cant_go">Use copy and paste</button></p>
+            <!-- shown only when the server takes notes (stuckAsk) -->
+            <div id="stuck" hidden><details class="by-hand"><summary class="link" data-t="land.stuck_h">Stuck? Tell us in one line</summary><div>
             <form class="form" id="stuck-form" method="post" novalidate>
               <textarea class="input lines" id="stuck-text" rows="2" maxlength="500" autocomplete="off" aria-label="Where did it stop?" data-t-label="land.stuck_label" aria-describedby="stuck-hint stuck-error"></textarea>
               <p class="note error" id="stuck-error" hidden></p>
@@ -965,35 +941,58 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
               <button type="submit" class="btn block" id="stuck-go"><span class="spin" aria-hidden="true"></span><span data-t="land.stuck_go">Send</span></button>
             </form>
             <p id="stuck-done" tabindex="-1" data-t="land.stuck_ok" hidden>Thank you. That helps us fix this step.</p>
+            </div></details></div>
+          </div></details></div>
+          <div class="card list rows" id="keep-link"><details class="more"><summary><span data-t="land.keep_h">Keep a copy of my link</span><svg class="i" aria-hidden="true" focusable="false"><use href="#i-open"/></svg></summary><div>
+            <div class="well" id="secret-box" role="group" aria-labelledby="mcp-url-label"><div class="well-h"><span id="mcp-url-label" data-t="land.ok_label">Your personal link</span><span data-t="land.ok_once">Keep it to yourself</span></div><p class="url" id="mcp-url"></p></div>
+            <p class="actions"><button type="button" class="btn" id="copy-url" data-copy="mcp-url" data-copy-name="your MCP URL"><svg class="i ico-copy" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg><svg class="i ico-ok" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span class="label" data-t="land.copy_url">Copy link</span></button></p>
+            <p class="sub" id="danger-fresh" role="note" aria-label="Keep this URL secret" data-t-label="land.ok_role"><strong data-t="land.ok_pw_b">This URL works like a password.</strong><span class="gap" data-t="land.ok_pw">Anyone who has it can act as you in Rendezvous: read your rooms and post in your name. This page can’t show it again later. Don’t paste it into group chats or shared documents.</span></p>
           </div></details></div>
           <div id="quick-slot" hidden></div>
+      </div>
+    </section>
+
+    <!-- the way out for whoever's AI takes no connector: the page opens the room and makes the group's link (startHere) -->
+    <section class="view step" id="link-view" aria-labelledby="link-title" hidden>
+      <div class="nav" id="link-back"><button type="button" class="link" id="link-back-btn"><svg class="i chev" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg><span data-t="frame.back">Back</span></button></div>
+      <div class="head">
+        <h1 class="title" id="link-title" tabindex="-1" data-t="land.ln_t">Use copy and paste</h1>
+        <p class="lead" id="link-lede" data-t="land.ln_p">One message, in the AI you already use. Nothing to connect.</p>
+      </div>
+      <div class="stack sheet">
+        <div class="card form">
+          <div class="field">
+            <div class="label-row"><label for="link-name" data-t="land.ln_name">What are you deciding?</label></div>
+            <input class="input" id="link-name" type="text" maxlength="80" autocomplete="off">
+          </div>
+          <p class="rv-say well" id="link-text" tabindex="0"></p>
+          <button type="button" class="btn primary block" id="link-copy" data-copy="link-text" data-copy-name="the message"><svg class="i ico-copy" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg><svg class="i ico-ok" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span class="label" data-t="land.ln_go">Copy for my AI</span></button>
+          <p class="sub quiet" data-t="land.ln_after">It asks you, then writes one line you can send to the group. Paste their answers back to it, and it looks for a plan.</p>
         </div>
       </div>
     </section>
 
-    <!-- 4 · connected -->
+    <!-- 3 · connected -->
     <section class="view step" id="done-view" aria-labelledby="done-title" hidden>
       <div class="head">
-        <svg class="i okmark" aria-hidden="true" focusable="false"><use href="#i-done"/></svg>
-        <h1 class="title" id="done-title" tabindex="-1" data-t="land.done_t">Your AI is connected.</h1>
-        <p class="lead" data-t="land.done_p">Paste this into it to start. It shows you exactly what it will post before posting. You can write to it in your own language.</p>
+        <h1 class="title" id="done-title" tabindex="-1" data-t="land.done_t">Connected. Tell it what you’re deciding.</h1>
+        <p class="lead" data-t="land.done_p">It asks you a few things first, and shows you exactly what it will post before posting.</p>
       </div>
-      <div class="cols">
-        <div class="stack">
-          <div class="card"><div class="rv-ask first"><p class="rv-say well" id="prompt-0"></p><button type="button" class="btn primary" data-copy="prompt-0" data-copy-name="the prompt" aria-describedby="prompt-0"><svg class="i ico-copy" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg><svg class="i ico-ok" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span class="label" data-t="frame.copy">Copy</span></button></div></div>
-          <div class="card list rows" id="more-ask"><details class="more"><summary><span data-t="land.more_ask">More things to ask</span><svg class="i" aria-hidden="true" focusable="false"><use href="#i-open"/></svg></summary><div><div class="well"><p id="prompt-1"></p></div><p class="actions"><button type="button" class="btn" data-copy="prompt-1" data-copy-name="the prompt" aria-describedby="prompt-1"><svg class="i ico-copy" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg><svg class="i ico-ok" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span class="label" data-t="frame.copy">Copy</span></button></p></div></details></div>
+      <div class="stack sheet">
+        <div class="card say-it">
+          <p class="mine" id="prompt-0"></p>
+          <button type="button" class="btn primary block" id="done-copy" data-copy="prompt-0" data-copy-name="the prompt" aria-describedby="prompt-0"><svg class="i ico-copy" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg><svg class="i ico-ok" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span class="label" id="done-copy-label" data-t="land.done_copy">Copy it, then paste it in Claude</span></button>
+          <p class="done-desk" id="done-desk" hidden><a class="link" id="desk-open" data-t="land.done_desk">Have the Claude desktop app? Open it with this filled in</a></p>
+          <p class="note quiet" id="done-off" data-t="land.done_off">Nothing happens? In the chat, click +, then Connectors, and switch Rendezvous on.</p>
         </div>
-        <div class="stack">
-          <div id="done-check-slot"></div>
-          <p class="aside"><button type="button" class="link" id="done-rooms" data-t="land.done_rooms">See my rooms</button></p>
-          <p class="aside"><button type="button" class="link" id="back-steps" data-t="land.back_steps">See the setup steps again</button></p>
-        </div>
+        <p class="aside ends"><button type="button" class="link" id="done-rooms" data-t="land.done_rooms">See my rooms</button></p>
+        <div id="done-keep"></div>
       </div>
     </section>
 
     <!-- for somebody who has a link: paste it, to fill in the steps or to see their rooms -->
     <section class="view step" id="returning-view" aria-labelledby="returning-title" hidden>
-      <div class="nav"><button type="button" class="link" id="back-to-signup" data-back><svg class="i chev" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg><span data-t="land.back_signup">Back to sign-up</span></button></div>
+      <div class="nav"><button type="button" class="link" id="back-to-signup" data-back><svg class="i chev" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg><span data-t="land.back_signup">Back</span></button></div>
       <div class="head">
         <h1 class="title" id="returning-title" tabindex="-1" data-t="land.connect_t">Connect your AI</h1>
         <p class="lead" id="returning-lede" data-t="land.ret_p">Paste the personal link you saved when you signed up.</p>
@@ -1043,7 +1042,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
   <div class="head"><h2 class="title" id="d-how-t" data-t="land.how">How it works</h2><p class="lead" data-t="land.how_p">For decisions that are hard to talk about: what you can really pay, what you can’t do and don’t want to explain.</p></div>
   <div class="stack sheet">
     <ol class="card list rows led steps" role="list">
-      <li><span class="n" aria-hidden="true">1</span><p><strong data-t="land.how1_b">One person starts.</strong><span class="gap" data-t="land.how1">They connect their AI once, and it makes a link for the group.</span></p></li>
+      <li><span class="n" aria-hidden="true">1</span><p><strong data-t="land.how1_b">One person starts.</strong><span class="gap" data-t="land.how1">They add Rendezvous to their AI once, and it makes a link for the group.</span></p></li>
       <li><span class="n" aria-hidden="true">2</span><p><strong data-t="land.how2_b">Everyone else copies and pastes.</strong><span class="gap" data-t="land.how2">Open the link, copy a text into your own AI and tell it what’s hard to say. Paste back the one line it writes.</span></p></li>
       <li><span class="n" aria-hidden="true">3</span><p><strong data-t="land.how3_b">The plan changes.</strong><span class="gap" data-t="land.how3">The first person’s AI reads every line and looks for a plan that works for all of you. The group decides.</span></p></li>
     </ol>
@@ -1057,7 +1056,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
   <div class="stack sheet">
     <ul class="card list rows" role="list">
       <li><p><strong data-t="land.pv1_b">Your AI shares only what you approve.</strong><span class="gap" data-t="land.pv1">It shows you what it will post before it posts.</span></p></li>
-      <li><p><strong data-t="land.pv5_b">Answer by link, and we get your name and what you enter there.</strong><span class="gap" data-t="land.pv5">The line from your AI and, if the group asks, a budget, the dates, and what you must have or can’t do. Later your vote. What you told your AI never reaches us. No AI on our servers: the adding up is plain code.</span></p></li>
+      <li><p><strong data-t="land.pv5_b">Answer by link, and we get your name and what you enter there.</strong><span class="gap" data-t="land.pv5">The line from your AI and, if the group asks, a budget, the dates, and what you must have or can’t do. Later your vote. What you told your own AI never reaches us. The adding up is plain code. Some groups are trying an AI of ours on that page: it runs on Claude by Anthropic, the page says so, and we don’t store what you tell it.</span></p></li>
       <li><p><strong data-t="land.pv4_b">The group sees your name.</strong><span class="gap" data-t="land.pv4">What you want, what you can’t do, your votes and your notes are shown with it. Whoever has the link to a room’s page can read that room until the link ends.</span></p></li>
       <li><p><strong data-t="land.pv2_b">Your link is your key.</strong><span class="gap" data-t="land.pv2">There’s no password; the link works like one. Keep it out of group chats and shared documents.</span></p></li>
       <li><p><strong data-t="land.pv3_b">No cookies, no trackers.</strong><span class="gap" data-t="land.pv3">This page saves nothing about you in your browser.</span></p></li>
@@ -1147,7 +1146,6 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
   const headline = $("headline");
   const lede = $("lede");
   const leadNote = $("lead-note");
-  const demo = $("demo");
   const tryOut = $("try");
   const tryGo = $("try-go");
   const filmGo = $("film-go");
@@ -1174,15 +1172,14 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
   const formAlert = $("form-alert");
   const submitBtn = /** @type {HTMLButtonElement} */ ($("submit-btn"));
   const submitLabel = $("submit-label");
-  // The views of the one stage (showView switches between them): sign-up, save your link, connect your AI, connected,
+  // The views of the one stage (showView switches between them): sign-up, connect your AI, start without connecting, connected,
   // the returning view where someone pastes the link they saved, and the read-only view of their rooms.
   const hero = $("hero");
-  const success = $("success");
+  const linkView = $("link-view");
   const connectView = $("connect-view");
   const doneView = $("done-view");
   const returningView = $("returning-view");
   const roomsView = $("rooms-view");
-  const progress = $("progress");
   const connectBack = $("connect-back");
   const returningTitle = $("returning-title");
   const returningRoom = $("returning-room");
@@ -1193,12 +1190,8 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
   const savedLinkFill = $("saved-link-fill");
   const joinedLine = $("joined-line");
   const mcpUrlEl = $("mcp-url");
-  const continueBtn = $("continue");
-  const savedOtherRow = $("saved-other-row");
-  const savedOtherBtn = $("saved-other");
-  const phoneTip = $("phone-tip");
-  const phoneTipAddr = $("phone-tip-addr");
   const ccCommand = $("cc-command");
+  const claudeInstall = $("claude-install");
   const cursorInstall = $("cursor-install");
   const cursorInstallRow = $("cursor-install-row");
   const cursorGate = $("cursor-gate");
@@ -1231,6 +1224,12 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
   let done = false;
   /** True once a copy button that holds the URL worked, or the visitor copied text containing it: the URL is saved. */
   let urlCopied = false;
+  /** The visitor chose another app than Claude: its steps stand there in place of "Add to Claude" (drawConnect). */
+  let otherApp = false;
+  /** Claude has been opened with the link filled in: what is left happens there. */
+  let claudeOpened = false;
+  /** The first page shows the sign-up, and not its two ways on (syncHome). */
+  let starting = false;
   /** The "Add to Cursor" deep link. It goes on the button only once urlCopied is true (see markUrlSaved). */
   let cursorHref = "";
   /** The connect card on show: "fresh" after a sign-up here, "returning" from "Show me how to connect my AI". */
@@ -1242,7 +1241,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
   /** What Back restores: the sign-up view's title and scroll position. */
   let beforeReturning = { title: /** @type {[string, Record<string, string>?]} */ (["doc_title"]), y: 0 };
   /** The view on show (see showView). */
-  let view = /** @type {"signup" | "save" | "connect" | "done" | "returning" | "rooms"} */ ("signup");
+  let view = /** @type {"signup" | "connect" | "link" | "done" | "returning" | "rooms"} */ ("signup");
   /** The connected view has been offered once; after that "See the setup steps again" stays where it is put. */
   let shownDone = false;
 
@@ -1329,9 +1328,20 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
   }
 
   /**
-   * One-click install links. Each one is a custom-scheme deep link that hands the URL straight to the app on this
-   * computer. Never an https redirector on a vendor's website: the link carries the token, so that would hand it to a
-   * third party. Pure (tests/web_test.ts). btoa throws on non-Latin-1 text; fillConnectSteps handles that.
+   * Claude's own "Add custom connector" dialog with the name and the URL filled in; the person looks at both and confirms
+   * there (claude.com/docs/connectors/building/directory-vs-custom, "Custom connector install link"). The URL, token and
+   * all, goes to claude.ai, which is where it is being added anyway, and into this browser's history: the sign-up says so, and the step itself to whoever pasted a link.
+   * Pure (tests/web_test.ts).
+   * @param {string} mcpUrl
+   */
+  function claudeInstallLink(mcpUrl) {
+    return "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Rendezvous&connectorUrl=" + encodeURIComponent(mcpUrl);
+  }
+
+  /**
+   * One-click install links for apps on this computer. Each one is a custom-scheme deep link that hands the URL straight
+   * to the app. Never an https redirector on the way to another vendor's app: the link carries the token, so that would
+   * hand it to a third party. Pure (tests/web_test.ts). btoa throws on non-Latin-1 text; fillConnectSteps handles that.
    * @param {string} mcpUrl
    * @returns {{ cursor: string }}
    */
@@ -2071,7 +2081,8 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
   function placeConnectEntry(where) {
     entryWhere = where;
     existingUser.hidden = where !== "invite";
-    returningEntry.hidden = where === "none" || connectMode !== null;
+    // the first page has "I already have a link" itself; a page that was opened from an invite never shows that one, also once the invite has run out
+    returningEntry.hidden = where === "none" || where === "plain" && !hero.classList.contains("invited") || connectMode !== null;
   }
 
   /**
@@ -2088,7 +2099,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     // warning about a second account, which would sit in the room and never post.
     placeConnectEntry(state === "loading" ? "none" : state === "invalid" || (state !== "none" && inviteCode) ? "invite" : "plain");
     // Most AI apps can't add a custom connector on a phone: suggest moving to a computer before signing up there.
-    handoff.hidden = state !== "valid" || !coarsePointer();
+    handoff.hidden = state !== "valid" || !coarsePointer() || answerHere;
     callout.hidden = !failed;
     calloutActions.hidden = state !== "error";
     // the page beside this one, with the invite of this address
@@ -2098,9 +2109,8 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     if (state !== "none" && !hero.classList.contains("invited")) {
       hero.classList.add("invited");
       intro.after(signupCard);
-      openStart();
     }
-    demo.hidden = tryOut.hidden = hero.classList.contains("invited");
+    syncHome();
     drawInvite();
     if (state === "valid") announce(landText("say_found", { room: inviteRoomTitle }));
     else if (failed) announce(landText(state === "invalid" ? "dead_say" : "unchecked_say"));
@@ -2111,7 +2121,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
   function drawInvite() {
     const state = inviteState, plain = state === "none" || state === "invalid", joins = state !== "none" && inviteCode !== null;
     const room = inviteRoomTitle === null ? null : inviteRoomTitle;
-    const kind = inviteRoomKind && KIND_LABELS[inviteRoomKind] ? "kind_" + inviteRoomKind : "";
+    const kind = inviteRoomKind && inviteRoomKind !== "general" && KIND_LABELS[inviteRoomKind] ? "kind_" + inviteRoomKind : "";
     say(kicker, state === "valid" ? kind : plain ? "" : "invitation");
     kicker.hidden = !kicker.textContent;
     if (plain) {
@@ -2192,13 +2202,6 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
   }
   emailToggle.addEventListener("click", () => openEmail(true));
 
-  /** The first page's form, behind one button until somebody wants to start: from then on it stays open. */
-  function openStart() {
-    $("start-open").hidden = true;
-    $("start-go").setAttribute("aria-expanded", "true");
-    $("start-fields").hidden = false;
-  }
-
   /** The form is in use: the notes for someone about to make an account show from now on (.on-engage in the CSS). */
   function engage() {
     hero.classList.add("engaged");
@@ -2251,6 +2254,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     submitBtn.setAttribute("aria-disabled", on ? "true" : "false");
     submitBtn.setAttribute("aria-busy", on ? "true" : "false");
     form.setAttribute("aria-busy", on ? "true" : "false");
+    $("other-btn").hidden = on;
     nameInput.readOnly = on;
     emailInput.readOnly = on;
     say(submitLabel, on ? "creating" : inviteCode ? "create_join" : "create");
@@ -2295,6 +2299,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     busy = true;
     setBusy(true);
     announce(landText("say_creating"));
+    const tab = otherApp || coarsePointer() ? null : claudeTab();
     /** @type {{ display_name: string, email: string, invite_code?: string }} */
     const body = { display_name: values.name, email: values.email };
     if (code) body.invite_code = code;
@@ -2314,6 +2319,8 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
         const joined = code && typeof data.room_title === "string" ? clip(data.room_title, 120) : null;
         // 0.10: only a meeting is about finding a time. A trip may have its dates, and a general room may have none at all
         const timesRow = inviteRoomKind === "meeting" && typeof data.room_id === "string";
+        claudeOpened = !!tab && !tab.closed;
+        if (tab && claudeOpened) tab.location.replace(claudeInstallLink(data.mcp_url));
         renderConnect(data.mcp_url, { mode: "fresh", roomTitle: joined, roomId: timesRow ? data.room_id : null });
         if (QUICK_AVAILABILITY && joined !== null) showQuickLane(data.mcp_url, data.room_id);
         return;
@@ -2364,6 +2371,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     } finally {
       busy = false;
       if (!done) {
+        if (tab) tab.close();
         setBusy(false);
         followAddress(); // a link to a room's page followed meanwhile: nothing is shown once here, so it opens now
       }
@@ -2372,8 +2380,33 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
+    otherApp = false;
     void submit(inviteCode);
   });
+  $("other-btn").addEventListener("click", () => {
+    otherApp = true;
+    void submit(inviteCode);
+  });
+
+  /**
+   * A tab for Claude, opened by the click itself: once the server has answered, a browser would refuse one. It says what it waits for, knows
+   * nothing of this page, and goes to Claude as soon as there is a link. Null where no tab may open: the button is there then.
+   * @returns {Window | null}
+   */
+  function claudeTab() {
+    const tab = window.open("", "_blank");
+    if (!tab) return null;
+    try {
+      tab.opener = null;
+      tab.document.title = "Claude";
+      const body = tab.document.body, look = getComputedStyle(root);
+      body.textContent = landText("opening");
+      Object.assign(body.style, { margin: "0", height: "100vh", display: "grid", placeItems: "center", font: "17px -apple-system, system-ui, sans-serif", background: look.getPropertyValue("--bg"), color: look.getPropertyValue("--text") });
+    } catch {
+      // a blank tab, then
+    }
+    return tab;
+  }
 
   // ---------- connect card: after sign-up ("fresh") or with a saved link ("returning") ----------
 
@@ -2447,16 +2480,6 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     ];
   }
 
-  /**
-   * The address the phone tip names, shown as text: this page without its query (so never ?api=), plus ?invite= only
-   * for a code the page accepted (INVITE_RE, as in returningPrompts). Never the MCP URL. Pure (tests/web_test.ts).
-   * @param {string | null} code
-   * @param {string} pageBase location.origin + location.pathname
-   */
-  function phoneTipAddress(code, pageBase) {
-    return code && INVITE_RE.test(code) ? pageBase + "?invite=" + code : pageBase;
-  }
-
   /** One sentence to paste, as text, with its own language for screen readers. @param {string} id @param {string} text */
   function setPrompt(id, text) {
     $(id).textContent = text;
@@ -2472,9 +2495,12 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
    */
   function drawPrompts() {
     const prompts = promptsNow(lang === "zh");
-    for (const id of ["prompt-ask", "prompt-0"]) setPrompt(id, prompts[0] || "");
-    setPrompt("prompt-1", prompts[1] || "");
-    $("more-ask").hidden = !prompts[1];
+    setPrompt("prompt-0", prompts[0] || "");
+    // the desktop app opens with the sentence written in it (support.claude.com, "Open Claude Desktop with a link"); a phone has no such link
+    $("desk-open").setAttribute("href", "claude://claude.ai/new?q=" + encodeURIComponent(prompts[0] || ""));
+    $("done-desk").hidden = otherApp || coarsePointer();
+    $("done-off").hidden = otherApp;
+    say($("done-copy-label"), otherApp ? "done_copy_only" : "done_copy");
   }
 
   /** @param {(chinese: boolean) => string[]} make */
@@ -2491,13 +2517,14 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
   }
 
   /**
-   * Puts the URL into every client's steps (shown in full, with its own Copy URL button), the Claude Code command, both
+   * Puts the URL into every client's steps (shown in full, with its own Copy URL button), "Add to Claude", the Claude Code command, both
    * JSON configs and (fine pointer only) the "Add to Cursor" link, which goes live only through markUrlSaved. Used
    * after a sign-up and for a pasted link.
    * @param {string} mcpUrl
    */
   function fillConnectSteps(mcpUrl) {
     for (const node of mcpLinks) showUrl(node, mcpUrl);
+    claudeInstall.setAttribute("href", claudeInstallLink(mcpUrl)); // a tab of its own: this page and its URL stay
     ccCommand.textContent = claudeCodeCommand(mcpUrl);
     jsonConfig.textContent = JSON.stringify({ mcpServers: { rendezvous: { url: mcpUrl } } }, null, 2);
     cursorJson.textContent = jsonConfig.textContent; // Cursor's mcp.json has the same shape
@@ -2522,6 +2549,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     urlCopied = false;
     cursorHref = "";
     for (const node of [mcpUrlEl, ccCommand, jsonConfig, cursorJson, ...mcpLinks]) node.textContent = "";
+    claudeInstall.removeAttribute("href");
     cursorInstall.removeAttribute("href");
     cursorInstall.setAttribute("role", "link");
     cursorInstall.setAttribute("aria-disabled", "true");
@@ -2546,7 +2574,9 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     resetConnectSteps();
     connectBack.hidden = !returning;
     joinedLine.hidden = true;
-    phoneTip.hidden = true;
+    $("keep-link").hidden = $("no-ai-start").hidden = $("no-ai-line").hidden = returning;
+    $("in-history").hidden = !returning; // a new one has read it under the sign-up
+    $("status-privacy").hidden = !returning; // said of a link that was pasted here; a new one comes from Rendezvous itself
     returningEntry.hidden = true;
 
     if (returning) {
@@ -2567,8 +2597,6 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
 
     done = true;
     showUrl(mcpUrlEl, mcpUrl);
-    phoneTipAddr.textContent = phoneTipAddress(inviteCode, location.origin + location.pathname);
-    phoneTip.hidden = !coarsePointer();
     fillConnectSteps(mcpUrl);
     if (opts.roomTitle) {
       say(joinedLine, "joined", { room: "“" + opts.roomTitle + "”" });
@@ -2578,21 +2606,44 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     const statusPath = mcpPathOf(mcpUrl, API_BASE);
     if (statusPath) {
       setupStatusCheck(statusPath.slice("/mcp/".length), { roomId: opts.roomId });
-      // On a phone the AI is usually connected later, on a computer (see the phone tip), so a copy here (saving the
-      // link) doesn't start checks that would run out unseen: nothing is sent until "Check my connection".
-      if (coarsePointer()) statusWaitForClick();
+      statusAutoStart(); // the page notices by itself: the link goes only to the server that has just made it
     }
-    syncSteps(); // a fresh view starts unsaved, whatever the returning view left
-
-    setTitle(["title_link"]);
-    showView("save");
+    say($("done-title"), opts.roomTitle ? "done_t_join" : "done_t");
+    drawConnect();
+    setTitle(["title_connect"]);
+    showView("connect");
     announce(landText("say_ok"));
     addEventListener("beforeunload", (e) => {
-      if (urlCopied) return;
+      if (urlCopied || statusConnectRow.classList.contains("done")) return; // kept somewhere, or Claude has it
       e.preventDefault();
       e.returnValue = "";
     });
   }
+
+  /** The connect view for Claude or for another app: what is on show, and what it says. */
+  function drawConnect() {
+    $("in-claude").hidden = otherApp;
+    $("by-app").hidden = !otherApp;
+    $("claude-manual").hidden = otherApp;
+    $("in-claude").classList.toggle("opened", claudeOpened);
+    say($("connect-title"), otherApp ? "connect_t" : claudeOpened ? "two_t" : "add_t");
+    say($("connect-lede"), otherApp ? "connect_p" : claudeOpened ? "two_p" : "add_p");
+    say($("claude-install-label"), claudeOpened ? "reopen" : "create");
+    claudeInstall.classList.toggle("primary", !claudeOpened);
+    say($("swap-app"), otherApp ? "use_claude" : "other_ai");
+    drawPrompts();
+  }
+  $("swap-app").addEventListener("click", () => {
+    otherApp = !otherApp;
+    drawConnect();
+    replay(connectView);
+    $("connect-title").focus({ preventScroll: true });
+    scrollTo(0, 0);
+  });
+  claudeInstall.addEventListener("click", () => {
+    claudeOpened = true;
+    setTimeout(drawConnect, 400); // once the other tab is in front
+  });
 
   /**
    * "Fill in the steps" in the returning view. The pasted link must pass mcpPathOf (this page's API base + /mcp/ + a
@@ -2623,6 +2674,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     markUrlSaved();
     setupStatusCheck(path.slice("/mcp/".length), { roomId: null });
     statusWaitForClick({ pasted: true });
+    drawConnect();
     showView("connect");
     announce(landText("fill_ok"));
   }
@@ -2655,17 +2707,15 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     syncSteps();
   });
 
-  // Saved some other way (a password manager, written down): that counts as saved too, so nobody is stuck on this view
-  // and the leave-page guard goes. It starts no checks: a copy, Check now or Check my connection does.
-  savedOtherBtn.addEventListener("click", () => {
-    markUrlSaved();
-    syncSteps();
-    continueBtn.focus();
-  });
-  continueBtn.addEventListener("click", () => {
-    showView(statusConnectRow.classList.contains("done") ? "done" : "connect");
-  });
-  $("back-steps").addEventListener("click", () => showView("connect"));
+  // No connector at all: one message to copy into the AI a person already has. It asks them, and writes the line they send to the
+  // group themselves. Nothing here goes to Rendezvous.
+  const linkName = /** @type {HTMLInputElement} */ ($("link-name"));
+  function drawPaste() {
+    $("link-text").textContent = landText("ln_text", { title: linkName.value.trim().replace(/[\u201c\u201d"「」\s]+/g, " ").trim() || landText("ln_what") });
+  }
+  linkName.addEventListener("input", drawPaste);
+  $("no-ai-start").addEventListener("click", () => { drawPaste(); showView("link"); });
+  $("link-back-btn").addEventListener("click", () => showView("connect"));
 
   // The returning view: in from the sign-up view only, out with Back.
   existingConnectBtn.addEventListener("click", () => {
@@ -2699,8 +2749,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     placeConnectEntry(entryWhere);
     setTitle(beforeReturning.title);
     scrollTo(0, beforeReturning.y);
-    if (forRooms) existingRoomsBtn.focus();
-    else existingConnectBtn.focus();
+    (returningEntry.hidden ? $("have-link") : forRooms ? existingRoomsBtn : existingConnectBtn).focus();
   }
   for (const btn of document.querySelectorAll("[data-back]")) btn.addEventListener("click", backToSignup);
 
@@ -3162,14 +3211,12 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
 
   /** Every row on show is done. */
   function statusComplete() {
-    return st.done.connect && st.done.used && (st.roomId === null || st.done.posted);
+    return st.done.connect;
   }
 
   /** On the connected view the title says it already: once every row is done, the checklist is not repeated under it. */
   function statusRest() {
-    const over = view === "done" && statusComplete(), had = over && statusSection.contains(document.activeElement);
-    $("done-check-slot").hidden = over;
-    if (had) $("done-title").focus({ preventScroll: true });
+    statusBtn.hidden = statusBtn.hidden || st.open; // it checks by itself; the button is for when it has stopped
   }
 
   /** Closes the polling window: no automatic checks until startStatusCheck. @param {string} note as for setStatusNote. After 20 minutes Check now still works; at the page's cap it is disabled. */
@@ -3178,6 +3225,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     clearTimeout(st.timer);
     setStatusNote(note);
     statusBtn.setAttribute("aria-busy", "false");
+    statusBtn.hidden = !note;
     if (st.posts >= STATUS_MAX_POSTS) statusBtn.setAttribute("aria-disabled", "true");
   }
 
@@ -3202,7 +3250,6 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     say(statusConnectPending, "st_connect");
     if (roomId) statusList.append(statusRows.posted);
     else statusRows.posted.remove();
-    statusBtn.hidden = false;
     statusStartBtn.hidden = true;
     statusSection.hidden = false;
   }
@@ -3215,6 +3262,8 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     if (!st.token || st.gone || statusComplete() || st.posts >= STATUS_MAX_POSTS) return false;
     st.open = true;
     st.start = Date.now();
+    if (document.activeElement === statusBtn) statusTitle.focus({ preventScroll: true }); // it goes away under whoever pressed it
+    statusBtn.hidden = true;
     setStatusNote("");
     statusSoon();
     return true;
@@ -3345,6 +3394,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
       if (text && text.textContent) newly.push(text.textContent);
     }
     if (newly.length) announce(newly.join(" "));
+    syncSteps();
     if (!statusComplete()) {
       statusNext();
       return;
@@ -3366,10 +3416,8 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
   // focus.
   statusStartBtn.addEventListener("click", () => {
     statusStartBtn.hidden = true;
-    statusBtn.hidden = false;
-    statusBtn.focus();
+    statusTitle.focus();
     if (startStatusCheck()) {
-      statusBtn.setAttribute("aria-busy", "true");
       say(statusConnectPending, "st_connect"); // checks run now, and the button the row named is gone
     }
   });
@@ -3528,9 +3576,6 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
   // ---------- presentation: the URL, the progress row, one-shot entrances ----------
   // None of this sends, stores or decides anything. Every animation is finite, and none runs with reduced motion.
 
-  const stepSave = $("step-save");
-  const stepConnect = $("step-connect");
-  const copyUrlBtn = $("copy-url");
   const statusConnectRow = $("status-connect");
 
   /** True when the visitor asked for less motion. */
@@ -3574,56 +3619,30 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     node.replaceChildren(base, tokenEl);
   }
 
-  /**
-   * The progress dots and the save view: "Save link" is done once the URL is saved, "Connect AI" once the checklist's
-   * first row is. Until the URL is saved, Copy URL is the primary button and "I saved it another way" is offered; then
-   * Continue takes over. The first time the AI connects while the steps are on show, the connected view follows.
-   */
+  /** The first time the AI connects while this page waits for it, the connected view follows by itself. */
   function syncSteps() {
-    const connected = statusConnectRow.classList.contains("done");
-    const saved = urlCopied || connected;
-    markStep(stepSave, saved, !saved);
-    markStep(stepConnect, connected, saved && !connected);
-    copyUrlBtn.classList.toggle("primary", !saved);
-    continueBtn.hidden = !saved;
-    savedOtherRow.hidden = saved;
-    if (connected && !shownDone) {
-      shownDone = true;
-      if (view === "connect") showView("done");
-    }
-  }
-
-  /** @param {HTMLElement} li @param {boolean} isDone @param {boolean} current */
-  function markStep(li, isDone, current) {
-    li.classList.toggle("done", isDone);
-    if (current) li.setAttribute("aria-current", "step");
-    else li.removeAttribute("aria-current");
-    const sr = li.querySelector(".state");
-    if (sr) sr.textContent = isDone ? landText("pr_done") : current ? landText("pr_now") : "";
-  }
-
-  if (typeof MutationObserver === "function") {
-    new MutationObserver(syncSteps).observe(statusConnectRow, { attributes: true, attributeFilter: ["class"] });
+    if (!statusConnectRow.classList.contains("done") || shownDone) return;
+    shownDone = true;
+    if (view === "connect" || view === "link") showView("done");
   }
 
   /**
-   * Shows one view and hides the others, moves the checklist to the view that shows it (one line beside the steps, three ticks
-   * once connected), and puts focus on the view's heading.
-   * @param {"signup" | "save" | "connect" | "done" | "returning" | "rooms"} name
+   * Shows one view and hides the others, takes the copy of the link along, and puts focus on the view's heading.
+   * @param {"signup" | "connect" | "link" | "done" | "returning" | "rooms"} name
    * @param {boolean} [focus] false: leave focus and scroll to the caller
    */
   function showView(name, focus) {
-    const views = { signup: hero, save: success, connect: connectView, done: doneView, returning: returningView, rooms: roomsView };
+    const views = { signup: hero, connect: connectView, link: linkView, done: doneView, returning: returningView, rooms: roomsView };
     view = name;
     for (const [key, node] of Object.entries(views)) node.hidden = key !== name;
     const node = views[name];
     replay(node);
-    progress.hidden = name === "signup" || name === "rooms" || connectMode === "returning";
     colophon.hidden = name !== "signup";
-    lostEntry.hidden = name === "signup" || name === "save";
-    if (name === "connect") $("check-slot").append(statusSection);
+    lostEntry.hidden = name === "signup";
+    if (name === "done") $("done-keep").append($("keep-link"));
+    if (name === "connect") $("cant").after($("keep-link"));
+    syncHome();
     if (name === "connect") void stuckAsk();
-    if (name === "done") $("done-check-slot").append(statusSection);
     statusRest();
     showBars();
     if (focus === false) return;
@@ -3681,6 +3700,9 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
   if (typeof matchMedia === "function") matchMedia("(prefers-color-scheme: dark)").addEventListener("change", showLook);
   showLook();
 
+  const came = /[?&]look=(light|dark)\b/.exec(location.search); // the story ends at dusk, and what follows it stays there
+  if (came) setLook(came[1]);
+
   // ---------- the link that changes the language ----------
   // One link in the header, named in the other language. It changes the words in place: nothing is loaded again, so nothing
   // typed and no link shown once is lost, and the address stays as it is. Nothing is stored.
@@ -3714,14 +3736,44 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
   WORDS.land = {
     en: {
       // the first screen
+      // the way into the reader's own AI, and the way without
+      go_setup: "Add it to my AI",
+      have_link_go: "I already have a link",
+      other_ai: "I use ChatGPT or another AI",
+      use_claude: "I use Claude",
+      opening: "Opening Claude…",
+      add_t: "Add it to Claude",
+      add_p: "Claude opens with the name and your link filled in. Press these in turn:",
+      two_t: "Finish it in Claude",
+      two_p: "Claude is open in the other tab, with everything filled in. Press these in turn:",
+      press_note: "“No sign-in” only if Claude asks.",
+      reopen: "Didn’t open? Open it again",
+      cant_h: "It won’t connect",
+      cant_1: "Claude’s free plan takes one custom connector. On a Team or Enterprise plan, only an owner can add one, and everyone there then has it. So don’t ask them to add your personal link: use an account of your own.",
+      cant_hand: "Add it to Claude by hand",
+      cant_2: "No connector at all? Copy one message into your AI instead.",
+      cant_go: "Use copy and paste",
+      keep_h: "Keep a copy of my link",
+      ln_t: "Use copy and paste",
+      ln_p: "One message, in the AI you already use. Nothing to connect.",
+      ln_name: "What are you deciding?",
+      ln_what: "(what we’re deciding)",
+      ln_go: "Copy for my AI",
+      ln_after: "It asks you, then writes one line you can send to the group. Paste their answers back to it, and it looks for a plan.",
+      ln_text: "My friends and I are deciding something: {title}. Please help me say what I need.\n\n1. First ask me what I’d like, and whether there is anything I’d rather not tell the group. One question, two at most.\n2. Then write one line I can send to the group. It says what I need from the plan, clearly enough to change the plan by. It leaves out why, and doesn’t hint at it. If that can’t be done, tell me first.\n3. Put the line alone in a code block. My own voice, one or two sentences. No amounts unless I ask.\n4. If I could get hurt because nobody knows, as with a food allergy, remind me to tell the person organizing it directly.\n\nWhen the others have answered, I’ll paste their messages here. Then suggest one plan everyone could accept, and don’t mention my reasons.",
+      done_t_join: "Connected. Let it look at the room.",
+      done_copy: "Copy it, then paste it in Claude",
+      done_copy_only: "Copy",
+      done_desk: "Have the Claude desktop app? Open it with this filled in",
+      done_off: "Nothing happens? In the chat, click +, then Connectors, and switch Rendezvous on.",
       doc_title: "Your AI knows why. Your friends don’t have to. · Rendezvous", h1a: "Your AI knows why.", h1b: "Your friends don’t have to.",
       lead: "Tell your own AI what’s hard to say. It writes one line you can send to the group, and the plan can change to fit you.",
       // the example. It comes from a rehearsal with made-up people
-      demo_name: "An example, with made-up people", b1_h: "Only Sam’s AI hears", b1: "I’m between jobs. Don’t tell them.",
-      b2_h: "The group reads", b2: "I’d rather keep it cheap this time.", b3_h: "The plan changes", was: "Ski resort", was_p: "1,650 each",
-      now: "Shared cabin, drive up, cook in", now_p: "about 800 each",
+     
+     
+     
       // the one thing to try
-      try_go: "Try it with your own AI", try_note: "One minute. No sign-up. Works on a phone.", film_go: "Or watch the story first",
+      try_go: "Try it first, nothing to install", film_go: "Watch the story",
       // opened from an invite
       invitation: "Invitation", kind_trip: "Trip", kind_meeting: "Meeting", kind_general: "General", checking: "Checking your invite…",
       invite_lead: "Tell your own AI what you want and what you can’t do. It posts only what you approve, and the group decides together.", invited_to: "You’re invited to {room}",
@@ -3735,7 +3787,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
       handoff_send: "Send this invite to myself", handoff_copy: "Copy invite link", invite_copied: "Invite link copied",
       invite_nocopy: "Couldn’t copy the invite link automatically. Copy it from the address bar instead.",
       existing_user: "Already signed up, maybe on your phone? Don’t create a second account: it would leave an extra you in the room who never posts.",
-      join_h: "Join with your own AI", join_p: "Create an account and you get a personal link. Add it once to the AI app you already use, such as Claude or ChatGPT.",
+      join_h: "Join with your own AI", join_p: "Add it once to the AI you already use, and it takes part for you.",
       // said of an invite, about its room and a budget: one that keeps budgets private, then any other
       sealed_lead: "Each person tells their own AI what they can really pay. The group sees one amount that works for everyone who answered, with no name on it, and which plans fit.",
       lead_note: "The people who run Rendezvous can read every number.",
@@ -3744,16 +3796,16 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
       plain_use: "We use it to work out your room’s result and to let your own AI check options for you.",
       plain_del: "You can delete your answer at any time. An open result stays.",
       // sign-up
-      start_h: "Start one for your friends", start_go: "Start one",
-      start_p: "You need a computer once, to connect your AI. Your friends need only a link: it opens on a phone, with no sign-up, and they use the AI they already have.",
-      name: "Your name", name_hint: "Your group and their AIs will see it. A first name is plenty.", email_add: "+ Email", email: "Email", optional: "Optional",
+      start_h: "Add Rendezvous to your AI",
+      start_p: "You do this once. Your friends only open a link.",
+      name: "Your name", name_hint: "Your friends will see it. A first name is plenty.", email_add: "+ Email", email: "Email", optional: "Optional",
       email_hint: "Nothing is sent yet, no marketing.", email_more: "How your email would be used",
       email_long: "Email notifications aren’t switched on yet, so for now nothing is sent. If you add an address, it’s kept for when they are, and then used only to tell you that someone posted in one of your rooms, never what they posted. No marketing. Leave it blank if you’d rather not.",
-      create: "Create my account", create_join: "Create account & join", creating: "Creating your link…",
-      needs: "For now, it’s only for people in Canada and the US. You’ll need an AI app that can add a custom connector. Easiest on a computer.", no_ai: "Rather not connect anything?", no_ai_do: "Answer on a page, with the AI you already use.", have_link: "Already have your link?",
+      create: "Add to Claude", create_join: "Add to Claude and join", creating: "Getting it ready…",
+      needs: "For now, only for people in Canada and the US. Your personal link stays in this browser’s history, so don’t do this on a shared computer.", in_history: "Your link stays in this browser’s history, so don’t do this on a shared computer.", no_ai: "Rather not connect anything?", no_ai_do: "Answer on a page, with the AI you already use.", have_link: "Already have your link?",
       to_connect: "Show me how to connect my AI", or: "or", to_rooms: "see my rooms",
       // sign-up: what it says when something is wrong
-      say_creating: "Creating your account…", e_fix: "Please fix the highlighted field.", e_name: "Please enter your name.",
+      say_creating: "Getting it ready…", e_fix: "Please fix the highlighted field.", e_name: "Please enter your name.",
       e_name_long: "Please keep it to {n} characters or fewer.", e_name_size: "Please enter a display name between 1 and {n} characters.",
       e_name_marks: "Please leave out [ and ]: they are reserved for member handles.",
       e_name_word: "That name includes a reserved word (Rendezvous, System, Admin, Moderator, Owner or Organizer). Please pick a name without it.",
@@ -3766,32 +3818,32 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
       e_wrong_n: "Please try again in a moment (error {n}).", e_slow_t: "Rendezvous is taking too long to answer.", e_reach_t: "We couldn’t reach Rendezvous.",
       e_reach_p: "Check your connection and try again. Your link only exists once it’s shown on this page.",
       // after sign-up: the link, shown once
-      pr_label: "Setup progress", pr_account: "Account, done", pr_save: "Save link", pr_connect: "Connect AI", pr_done: ", done", pr_now: ", current step",
-      title_link: "Your Rendezvous link", ok_title: "You’re in. Save your personal link.", joined: "You’ve joined {room}. Connect your AI and it can pick up from there.",
-      ok_label: "Your personal link", ok_once: "Shown once", copy_url: "Copy URL", continue: "Continue", ok_other: "I saved it another way",
+     
+      joined: "You’ve joined {room}. Connect your AI and it can pick up from there.",
+      ok_label: "Your personal link", ok_once: "Keep it to yourself", copy_url: "Copy link",
       ok_role: "Keep this URL secret", ok_pw_b: "This URL works like a password.",
-      ok_pw: "Anyone who has it can act as you in Rendezvous: read your rooms and post in your name. It’s shown only once and can’t be recovered, so save it now (a password manager is ideal). Don’t paste it into group chats or shared documents.",
-      ok_phone_b: "On a phone? Save the link, then finish on a computer.",
-      ok_phone: "Most AI apps only let you add a custom connector in a web browser or their desktop app.",
-      ok_phone_a: "On the computer, open the invite link from your group chat again, or go to", ok_phone_z: ", and choose “Show me how to connect my AI”.",
-      say_ok: "Account created. Your personal MCP URL is shown once. Save it now.",
+      ok_pw: "Anyone who has it can act as you in Rendezvous: read your rooms and post in your name. This page can’t show it again later. Don’t paste it into group chats or shared documents.",
+     
+     
+     
+      say_ok: "Your account is ready. Now add Rendezvous to your AI.",
       // the steps to connect an AI. The steps themselves are English in both languages
-      back_signup: "Back to sign-up", connect_t: "Connect your AI", title_connect: "Connect your AI · Rendezvous",
-      connect_p: "Pick the one you use. You’ll see only its steps.", steps_en: "", st_t: "Is your AI connected?",
-      st_connect: "Add your link to your AI using the steps on this page. This list updates by itself.",
+      back_signup: "Back", connect_t: "Connect your AI", title_connect: "Connect your AI · Rendezvous",
+      connect_p: "Pick the one you use.", steps_en: "", st_t: "Is your AI connected?",
+      st_connect: "Waiting for your AI. This page notices by itself.",
       st_connect_wait: "Add your link to your AI using the steps on this page, then choose Check my connection.",
-      st_connect_ok: "Connected: your AI has reached Rendezvous.", st_used: "Then ask your AI something, like one of the prompts on this page.",
+      st_connect_ok: "Connected: your AI has reached Rendezvous.", st_used: "Then ask your AI something.",
       st_used_ok: "Your AI has used Rendezvous.", st_posted: "If the plan’s dates are still open, ask your AI to add your free times to the room.",
       st_posted_ok: "Your free times are in. Ask your AI later how the plan is going.", st_start: "Check my connection", st_now: "Check now",
       st_private: "Checking sends your link only to Rendezvous, to see whether your AI has connected. Nothing is stored.",
       st_stopped: "Stopped checking automatically. Choose Check now once your AI is set up.", st_capped: "Stopped checking automatically.",
       st_retry: "Couldn’t check just now; trying again.", st_paste: "This link isn’t recognised. Check that you pasted all of it.",
-      st_copy: "This link isn’t recognised. Copy it again from above.", ask_h: "What to ask first", ask_own: "You can write to your AI in your own language.",
+      st_copy: "This link isn’t recognised. Copy it again from above.",
       copied_say: "Copied {what} to the clipboard.",
       copy_fail: "Couldn’t copy automatically. The text is selected; press Control C, or Command C on a Mac.",
-      cursor_first: "Copy your URL first. Add to Cursor works once it’s copied.", done_t: "Your AI is connected.",
-      done_p: "Paste this into it to start. It shows you exactly what it will post before posting. You can write to it in your own language.",
-      more_ask: "More things to ask", done_rooms: "See my rooms", back_steps: "See the setup steps again",
+      cursor_first: "Copy your URL first. Add to Cursor works once it’s copied.", done_t: "Connected. Tell it what you’re deciding.",
+      done_p: "It asks you a few things first, and shows you exactly what it will post before posting.",
+      done_rooms: "See my rooms",
       // a note to the people who run Rendezvous, beside the steps
       stuck_h: "Stuck? Tell us in one line", stuck_label: "Where did it stop?", stuck_link: "Don’t paste your personal link here.",
       stuck_note: "The people who run Rendezvous read this, without your name. It is deleted after about six months.", stuck_go: "Send",
@@ -3812,12 +3864,12 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
       how: "How it works", privacy: "Privacy",
       colophon: "Rendezvous is an early preview. Share only what the plan needs. The people who run Rendezvous can read what is stored.",
       how_p: "For decisions that are hard to talk about: what you can really pay, what you can’t do and don’t want to explain.",
-      how1_b: "One person starts.", how1: "They connect their AI once, and it makes a link for the group.", how2_b: "Everyone else copies and pastes.",
+      how1_b: "One person starts.", how1: "They add Rendezvous to their AI once, and it makes a link for the group.", how2_b: "Everyone else copies and pastes.",
       how2: "Open the link, copy a text into your own AI and tell it what’s hard to say. Paste back the one line it writes.", how3_b: "The plan changes.",
       how3: "The first person’s AI reads every line and looks for a plan that works for all of you. The group decides.",
       how_needs: "To start one, you’ll need an AI app that can add a custom connector. Easiest on a computer. To answer, any AI you can write to will do.",
       pv1_b: "Your AI shares only what you approve.", pv1: "It shows you what it will post before it posts.", pv5_b: "Answer by link, and we get your name and what you enter there.",
-      pv5: "The line from your AI and, if the group asks, a budget, the dates, and what you must have or can’t do. Later your vote. What you told your AI never reaches us. No AI on our servers: the adding up is plain code.",
+      pv5: "The line from your AI and, if the group asks, a budget, the dates, and what you must have or can’t do. Later your vote. What you told your own AI never reaches us. The adding up is plain code. Some groups are trying an AI of ours on that page: it runs on Claude by Anthropic, the page says so, and we don’t store what you tell it.",
       pv4_b: "The group sees your name.",
       pv4: "What you want, what you can’t do, your votes and your notes are shown with it. Whoever has the link to a room’s page can read that room until the link ends.",
       pv2_b: "Your link is your key.",
@@ -3833,13 +3885,43 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     },
     zh: {
       // the first screen
+      // the way into the reader's own AI, and the way without
+      go_setup: "加到我的 AI",
+      have_link_go: "我已经有链接了",
+      other_ai: "我用 ChatGPT 或别的 AI",
+      use_claude: "我用 Claude",
+      opening: "正在打开 Claude…",
+      add_t: "加到 Claude",
+      add_p: "Claude 会打开，名字和链接都填好了。在里面依次点：",
+      two_t: "剩下的在 Claude 里点",
+      two_p: "Claude 已经在另一个标签页打开，都填好了。依次点：",
+      press_note: "没问怎么登录，就不用点 No sign-in。",
+      reopen: "没打开？再开一次",
+      cant_h: "连不上？",
+      cant_1: "Claude 免费版只能加一个自定义连接器。Team 和 Enterprise 版要由管理员来加，加上以后整个组织都能用到。所以别让管理员加你的专属链接，换你自己的个人账号来加。",
+      cant_hand: "手动加到 Claude",
+      cant_2: "实在连不上，复制一段话给你的 AI 也行。",
+      cant_go: "用复制粘贴",
+      keep_h: "留一份我的专属链接",
+      ln_t: "用复制粘贴",
+      ln_p: "一段话，发给你平时用的 AI，什么都不用连。",
+      ln_name: "你们要定什么？",
+      ln_what: "（要定的事）",
+      ln_go: "复制，发给我的 AI",
+      ln_after: "它先问你，再写好一句，你自己发到群里。大家回了，把回复贴给它，它帮你想方案。",
+      ln_text: "我跟朋友在定一件事：{title}。请帮我把想法说出来。\n\n1. 先问我想要什么，有没有什么不好跟大家说的。只问一句，最多两句。\n2. 然后写一句我能发到群里的话，说清楚我需要什么样的安排，别人照着就能改方案。不说为什么，也别让人猜出来。实在避不开的话，先告诉我。\n3. 把那句话单独放进一个代码块。用我的口气，一两句。不写金额，除非我让你写。\n4. 要是别人不知道就可能伤到我，比如食物过敏，提醒我直接告诉负责安排的人。\n\n等大家回了，我会把他们的话贴到这里。那时请你想一个大家都能接受的方案，别提我的原因。",
+      done_t_join: "连上了。让它去看看房间",
+      done_copy: "复制，去 Claude 里贴上",
+      done_copy_only: "复制这段话",
+      done_desk: "装了 Claude 桌面版？直接打开，字都填好了",
+      done_off: "它没反应？在对话框里点 +，打开 Connectors，把 Rendezvous 开关打开。",
       doc_title: "真正的原因，你的 AI 知道就够了。· Rendezvous", h1a: "真正的原因，", h1b: "你的 AI 知道就够了。",
       lead: "不好开口的话，跟自己的 AI 说。它帮你写一句能发到群里的，方案就能跟着改。",
       // the example
-      demo_name: "举个例子，人是虚构的", b1_h: "只有 Sam 的 AI 听到", b1: "我现在没工作，别告诉他们。", b2_h: "群里看到", b2: "这次我想省一点。",
-      b3_h: "方案跟着变", was: "滑雪度假村", was_p: "每人 1,650", now: "合租小木屋，开车去，自己做饭", now_p: "每人约 800",
+     
+     
       // the one thing to try
-      try_go: "用你自己的 AI 试一下", try_note: "一分钟，不用注册，手机就行。", film_go: "先看个小故事",
+      try_go: "先试一句，什么都不用装", film_go: "看个小故事",
       // opened from an invite
       invitation: "邀请", kind_trip: "旅行", kind_meeting: "聚会", kind_general: "其他", checking: "正在查看你的邀请…", invite_lead: "想要什么、什么不行，跟自己的 AI 说。它只发你同意的内容，大家一起定。",
       invited_to: "邀请你加入{room}", invited_plain: "有人邀请你加入一个 Rendezvous 房间", title_join: "加入{room}", say_found: "找到邀请了。邀请你加入{room}。", dead_t: "这个邀请链接用不了。",
@@ -3847,39 +3929,39 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
       unchecked_p: "检查一下网络再试一次。你也可以直接注册；如果邀请还有效，我们会把你加进房间。", unchecked_say: "没能查到你的邀请。你可以再试一次，也可以直接注册。", retry: "再试一次", handoff_b: "在手机上？",
       handoff_p: "你的专属链接只显示一次，之后要在电脑上把它贴进你的 AI。最省事的办法：把这个邀请发给自己，在电脑上注册。", handoff_send: "把这个邀请发给自己", handoff_copy: "复制邀请链接", invite_copied: "邀请链接已复制",
       invite_nocopy: "没能自动复制邀请链接。请从地址栏里复制。", existing_user: "是不是已经注册过了，比如在手机上？不要再建第二个账号：房间里会多出一个从不发言的你。", join_h: "用自己的 AI 加入",
-      join_p: "创建账号后，你会拿到一个专属链接。把它加到你平时用的 AI 应用里，比如 Claude 或 ChatGPT，只用加一次。",
+      join_p: "加到你平时用的 AI 里，只用加一次，它就能替你参加。",
       // said of an invite, about its room and a budget
       sealed_lead: "每个人跟自己的 AI 说最多能出多少。群里只看到一个数，不带名字，回答的人都出得起；还能看到哪些方案合适。", lead_note: "每个数字，Rendezvous 的运营方都能看到。",
       plain: "群里只看到范围，看不到哪个数是谁报的。其他人互相对一下各自的数，能推出是谁的。Rendezvous 的服务器会原样存下每个数字。", plain_open: "在这个房间里，你报的预算会带着你的名字显示。",
       plain_use: "我们用它来算出你们房间的结果，也让你的 AI 能帮你核对方案。", plain_del: "你随时可以删掉自己的回答。已经公布的结果会保留。",
       // sign-up
-      start_h: "给朋友们开一个", start_go: "开一个", start_p: "你要用一次电脑，把自己的 AI 连上。朋友只要一个链接：手机就能打开，不用注册，用他们平时的 AI 就行。",
+      start_h: "把 Rendezvous 加到你的 AI 里", start_p: "只用加一次。你的朋友点开链接就能回答。",
       name: "你的名字",
-      name_hint: "你的朋友和他们的 AI 会看到这个名字。只写名字、不写姓也行。", email_add: "+ 邮箱", email: "邮箱", optional: "选填", email_hint: "现在不会给你发任何邮件，也没有广告。", email_more: "邮箱会怎么用",
-      email_long: "邮件通知还没有开通，所以现在什么都不会发。你填了邮箱，我们会留着，等开通以后只用来告诉你：你的某个房间里有人发了内容，不会写发了什么。没有广告。不想填就空着。", create: "创建我的账号", create_join: "创建账号并加入", creating: "正在生成你的链接…",
-      needs: "目前只面向加拿大和美国。你需要一个能添加自定义连接器的 AI 应用。用电脑操作最方便。", no_ai: "不想连接？", no_ai_do: "直接在页面上回答，用你平时的 AI 就行。", have_link: "已经有链接了？", to_connect: "教我怎么连上我的 AI", or: "或者", to_rooms: "看看我的房间",
+      name_hint: "朋友会看到这个名字。只写名字、不写姓也行。", email_add: "+ 邮箱", email: "邮箱", optional: "选填", email_hint: "现在不会给你发任何邮件，也没有广告。", email_more: "邮箱会怎么用",
+      email_long: "邮件通知还没有开通，所以现在什么都不会发。你填了邮箱，我们会留着，等开通以后只用来告诉你：你的某个房间里有人发了内容，不会写发了什么。没有广告。不想填就空着。", create: "加到 Claude", create_join: "加到 Claude 并加入", creating: "正在准备…",
+      needs: "目前只面向加拿大和美国。你的专属链接会留在这个浏览器的历史记录里，公用电脑上不要这样加。", in_history: "链接会留在这个浏览器的历史记录里，公用电脑上不要这样加。", no_ai: "不想连接？", no_ai_do: "直接在页面上回答，用你平时的 AI 就行。", have_link: "已经有链接了？", to_connect: "教我怎么连上我的 AI", or: "或者", to_rooms: "看看我的房间",
       // sign-up: what it says when something is wrong
-      say_creating: "正在创建你的账号…", e_fix: "请改一下标出来的那一栏。", e_name: "请填一个名字。", e_name_long: "请不要超过 {n} 个字符。", e_name_size: "名字请写 1 到 {n} 个字符。",
+      say_creating: "正在准备…", e_fix: "请改一下标出来的那一栏。", e_name: "请填一个名字。", e_name_long: "请不要超过 {n} 个字符。", e_name_size: "名字请写 1 到 {n} 个字符。",
       e_name_marks: "请不要用 [ 和 ]：它们留给成员的代号用。", e_name_word: "这个名字里有保留词（Rendezvous、System、Admin、Moderator、Owner 或 Organizer）。请换一个没有这些词的名字。", e_name_say: "请改一下你的名字。",
       e_email: "这个邮箱地址不太对。改一下，或者留空。", e_email_say: "请改一下你的邮箱地址。", e_gone_t: "这个邀请已经用不了了。", e_gone_p: "它可能已过期或名额用完了，也可能房间已经关闭。你仍然可以先创建账号，不加入房间，再要一个新的邀请。",
       e_gone_do: "只创建账号，不加入", e_form_t: "填的内容没有通过。", e_form_p: "请检查一下再试。", e_many_t: "试的次数太多了。", e_many_p: "请等一分钟再试。", e_update_t: "Rendezvous 正在更新。",
       e_update_p: "请过几分钟再试。", e_wrong_t: "我们这边出了点问题。", e_wrong_p: "请稍后再试。", e_wrong_n: "请稍后再试（错误 {n}）。", e_slow_t: "Rendezvous 太久没有回应。", e_reach_t: "连不上 Rendezvous。",
       e_reach_p: "检查一下网络再试一次。链接在这个页面上显示出来以后才存在。",
       // after sign-up: the link, shown once
-      pr_label: "设置进度", pr_account: "账号，已完成", pr_save: "存好链接", pr_connect: "连上 AI", pr_done: "，已完成", pr_now: "，现在这一步", title_link: "你的 Rendezvous 链接",
-      ok_title: "注册好了。先把你的专属链接存下来。", joined: "你已加入{room}。连上你的 AI，它就能接着往下做。", ok_label: "你的专属链接", ok_once: "只显示一次", copy_url: "复制链接", continue: "继续",
-      ok_other: "我已经用别的办法存好了", ok_role: "不要让别人看到这个链接", ok_pw_b: "这个链接相当于密码。",
-      ok_pw: "拿到它的人可以在 Rendezvous 里冒充你：看你的房间，用你的名字发内容。它只显示一次，丢了找不回来，所以现在就存好（最好放进密码管理器）。不要贴到群聊或共享文档里。", ok_phone_b: "在手机上？先把链接存好，再到电脑上接着做。",
-      ok_phone: "大多数 AI 应用只能在网页版或桌面版里添加自定义连接器。", ok_phone_a: "在电脑上重新打开群里的邀请链接，或者打开", ok_phone_z: "，选“教我怎么连上我的 AI”。", say_ok: "账号创建好了。你的专属链接只显示一次，现在就存好。",
+     
+      joined: "你已加入{room}。连上你的 AI，它就能接着往下做。", ok_label: "你的专属链接", ok_once: "只给你自己", copy_url: "复制链接",
+      ok_role: "不要让别人看到这个链接", ok_pw_b: "这个链接相当于密码。",
+      ok_pw: "拿到它的人可以在 Rendezvous 里冒充你：看你的房间，用你的名字发内容。这一页关掉以后就不会再显示了。不要贴到群聊或共享文档里。",
+      say_ok: "账号好了。现在把 Rendezvous 加到你的 AI 里。",
       // the steps to connect an AI
-      back_signup: "返回注册", connect_t: "连上你的 AI", title_connect: "连上你的 AI · Rendezvous", connect_p: "选你用的那个，只看它的步骤。", steps_en: "下面的步骤目前只有英文。", st_t: "你的 AI 连上了吗？",
-      st_connect: "按这一页的步骤，把链接加到你的 AI 里。这里会自己更新。", st_connect_wait: "按这一页的步骤，把链接加到你的 AI 里，然后点“检查我的连接”。", st_connect_ok: "连上了：你的 AI 已经连到 Rendezvous。",
-      st_used: "然后让你的 AI 做点什么，比如用这一页上的那段话。", st_used_ok: "你的 AI 已经用过 Rendezvous。", st_posted: "如果日期还没定，让你的 AI 把你有空的时间加到房间里。",
+      back_signup: "返回", connect_t: "连上你的 AI", title_connect: "连上你的 AI · Rendezvous", connect_p: "选你用的那个。", steps_en: "下面的步骤目前只有英文。", st_t: "你的 AI 连上了吗？",
+      st_connect: "在等你的 AI 连上，这一页自己会知道。", st_connect_wait: "按这一页的步骤，把链接加到你的 AI 里，然后点“检查我的连接”。", st_connect_ok: "连上了：你的 AI 已经连到 Rendezvous。",
+      st_used: "然后让你的 AI 做点什么。", st_used_ok: "你的 AI 已经用过 Rendezvous。", st_posted: "如果日期还没定，让你的 AI 把你有空的时间加到房间里。",
       st_posted_ok: "你有空的时间已经加上了。过一阵再问你的 AI 进展怎么样。", st_start: "检查我的连接", st_now: "现在检查", st_private: "检查时，你的链接只发给 Rendezvous，看你的 AI 有没有连上。什么都不会存下来。",
       st_stopped: "已停止自动检查。设置好你的 AI 以后，点“现在检查”。", st_capped: "已停止自动检查。", st_retry: "刚才没能检查，正在重试。", st_paste: "不认识这个链接。看看是不是没贴全。", st_copy: "不认识这个链接。请从上面重新复制。",
-      ask_h: "先让它做什么", ask_own: "用中文跟你的 AI 说就行。", copied_say: "{what}已复制到剪贴板。",
-      copy_fail: "没能自动复制。文字已经选中，按 Control C 复制，Mac 上按 Command C。", cursor_first: "请先复制你的链接。复制以后 Add to Cursor 才能用。", done_t: "你的 AI 连上了。",
-      done_p: "把这段话贴给它就能开始。发之前，它会先把要发的原文给你看。用中文跟它说就行。", more_ask: "还可以让它做什么", done_rooms: "看看我的房间", back_steps: "再看一遍设置步骤",
+      copied_say: "{what}已复制到剪贴板。",
+      copy_fail: "没能自动复制。文字已经选中，按 Control C 复制，Mac 上按 Command C。", cursor_first: "请先复制你的链接。复制以后 Add to Cursor 才能用。", done_t: "连上了。跟它说你们要定什么",
+      done_p: "它会先问你几句。发之前，会先把要发的原文给你看。", done_rooms: "看看我的房间",
       // a note to the people who run Rendezvous, beside the steps
       stuck_h: "卡住了？一句话告诉我们", stuck_label: "卡在哪一步？", stuck_link: "不要把你的专属链接贴在这里。", stuck_note: "运营 Rendezvous 的人会看，不带你的名字，大约六个月后删掉。", stuck_go: "发送",
       stuck_ok: "谢谢，这能帮我们把这一步改好。", stuck_empty: "先写一句话。", stuck_refused: "请不要写网址、邮箱和很长的数字。", stuck_busy: "现在留言的人太多了，过一分钟再试。", stuck_failed: "刚才没能发出去，请再试一次。",
@@ -3890,10 +3972,10 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
       e_invite_link: "这是邀请链接。请贴你注册时存下的专属链接。", e_not_link: "这不像是本站的 Rendezvous 链接。它的开头是 {base}/mcp/。", fill_same: "步骤里已经是这个链接了。", fill_ok: "好了。步骤里现在是你的链接。",
       // the foot, How it works, Privacy, Lost your link
       how: "怎么用", privacy: "隐私", colophon: "Rendezvous 还在早期预览阶段。只说做决定用得上的。存下来的内容，运营方能看到。",
-      how_p: "用来定那些不好开口的事：到底能出多少，什么不行又不想解释。", how1_b: "一个人先开。", how1: "把自己的 AI 连上一次，它会给大家做一个链接。", how2_b: "其他人复制、粘贴。",
+      how_p: "用来定那些不好开口的事：到底能出多少，什么不行又不想解释。", how1_b: "一个人先开。", how1: "把 Rendezvous 加到自己的 AI 里，只用加一次，它会给大家做一个链接。", how2_b: "其他人复制、粘贴。",
       how2: "打开链接，把一段话复制给自己的 AI，跟它说不好开口的。再把它写的那一句贴回来。", how3_b: "方案跟着变。", how3: "先开的那个人的 AI 会看每个人的话，找一个大家都行的方案。定不定，你们说了算。",
       how_needs: "要开一个，你需要一个能添加自定义连接器的 AI 应用，用电脑操作最方便。只是回答的话，能打字聊天的 AI 都行。",
-      pv1_b: "你的 AI 只发你同意的内容。", pv1: "发之前，它会先把要发的话给你看。", pv5_b: "用链接回答，我们收到的是你的名字和你在页面上填的内容。", pv5: "包括你的 AI 写的那句话；群里问到的话，还有预算、日期、必须有的和不行的。之后还有你投的票。你跟自己的 AI 说了什么，到不了我们这里。我们的服务器上没有 AI：汇总用的是普通代码。",
+      pv1_b: "你的 AI 只发你同意的内容。", pv1: "发之前，它会先把要发的话给你看。", pv5_b: "用链接回答，我们收到的是你的名字和你在页面上填的内容。", pv5: "包括你的 AI 写的那句话；群里问到的话，还有预算、日期、必须有的和不行的。之后还有你投的票。你跟自己的 AI 说了什么，到不了我们这里。汇总用的是普通代码。有些群在试用那个页面上我们自己的 AI：它用的是 Anthropic 的 Claude，页面上会写明，你跟它说的我们不保存。",
       pv4_b: "大家会看到你的名字。", pv4: "你想要什么、什么不行、投的票和写的备注，都带着你的名字显示。拿到房间页面链接的人，在链接到期之前都能看到那个房间。", pv2_b: "你的链接就是钥匙。", pv2: "没有密码，链接本身就相当于密码。不要把它放进群聊或共享文档。", pv3_b: "没有 cookie，也没有跟踪器。",
       pv3: "这个页面不会在你的浏览器里存任何关于你的东西。", pv_h: "预算不公开", pv_a: "在预算不公开的房间里，其他成员和他们的 AI 读不到你报的预算。他们能看到谁已经回答，之后看到一个不带名字的结果：每人最多多少，按时回答的人都行。只要有人撤回过自己的数，房间就只显示有几个人回答了，不显示是谁。在那之后如果有人离开，连几个人也不显示。",
       pv_b: "不公开，说的是房间里的其他人。我们的服务器会原样存下你的金额，我们能看到。我们用它来算出你们房间的结果，也让你的 AI 能帮你核对方案。成员也可以替没有 AI 的人报一个上限。其他人同样看不到那个金额，我们也会同样存下来。",
@@ -3908,6 +3990,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     drawInvite();
     drawReturning();
     drawPrompts();
+    drawPaste();
     if (view !== "rooms") drawTitle();
     // what say() wrote last: in this order, because the lines above write the nodes that depend on more than their words
     for (const [node, [key, parts]] of saidNow) node.textContent = landText(key, parts);
@@ -3919,16 +4002,33 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
 
   // ---------- the first page: the two ways on ----------
 
-  /** To the sign-up, open, with its heading at the top: what it takes to start one is said there, before any field. */
-  function toStart() {
-    openStart();
-    signupCard.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
-    $("start-h").focus({ preventScroll: true });
+  /**
+   * The first page is the picture, one line and two ways on; the sign-up takes its place once somebody wants in. An invite has the sign-up under
+   * its own headline. The mountain is sharp only behind the first page (.at-home).
+   */
+  function syncHome() {
+    const invited = hero.classList.contains("invited"), home = view === "signup" && !invited && !starting;
+    root.classList.toggle("at-home", home);
+    hero.classList.toggle("starting", !invited && starting);
+    tryOut.hidden = !home;
+    $("start-back").hidden = invited || !starting;
+    intro.hidden = !invited && starting;
+    $("after").hidden = !invited && !starting;
   }
-  $("start-go").addEventListener("click", () => {
-    openStart();
-    nameInput.focus();
-  });
+  /** Follows the address: "#start" is the sign-up, so the browser's Back leads out of it again. */
+  function followStart() {
+    const now = /^#start$/.test(location.hash);
+    if (done || view !== "signup" || hero.classList.contains("invited") || now === starting) return;
+    starting = now;
+    syncHome();
+    replay(hero);
+    scrollTo(0, 0);
+    if (now) $("start-h").focus({ preventScroll: true });
+    else headline.focus({ preventScroll: true });
+  }
+  addEventListener("hashchange", followStart);
+  $("start-back-btn").addEventListener("click", () => { location.hash = ""; });
+  $("have-link").addEventListener("click", () => existingConnectBtn.click());
 
   // Privacy has a part about private budgets. It is said only to somebody whose room has them.
   for (const b of document.querySelectorAll('[data-open="d-privacy"]')) {
@@ -4439,12 +4539,15 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     return roomText(key + (n === 1 ? "_1" : "_n"), { n, k: n });
   }
 
+  /** The sentences of the server's English. Without a lookbehind: one such pattern and an older iPhone runs nothing of this page. Pure. @param {string} text */
+  const sentencesOf = (text) => text.replace(/\. (?=[A-Z0-9])/g, ".\n").split("\n");
+
   /**
    * What the server says, in the page's language: its English with the page's apostrophe, else SERVER_ZH, sentence by sentence. A text with a
    * sentence that is not known there stays English as a whole. Pure. @param {string} text @returns {string}
    */
   function served(text) {
-    if (lang !== "zh") return text.replace(/(?<=[a-z])'(?=[a-z ])/g, "’"); // the page's own apostrophe: no word of a person's is in these sentences
+    if (lang !== "zh") return text.replace(/([a-z])'(?=[a-z ])/g, "$1’"); // the page's own apostrophe: no word of a person's is in these sentences
     return inChinese(text) ?? text;
   }
 
@@ -4469,7 +4572,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
       }
       return null;
     };
-    const all = text.split(/(?<=\.) (?=[A-Z0-9])/).map(zh);
+    const all = sentencesOf(text).map(zh);
     return all.includes(null) ? null : all.join("");
   }
 
@@ -4661,7 +4764,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     // its sentences, in order. The page says the ones it knows in its own words, and any other one as it came
     const lines = sb ? list(sb.lines).filter((x) => typeof x === "string" && x) : [];
     const rangeKnown = !lines.length || /^Up to .+ each suits everyone who .+\. It does not say whose limit that is\.$/.test(lines[0]);
-    const parts = (lines[0] || "").split(/(?<=\.) (?=[A-Z0-9])/).map(served); // the first of them, sentence by sentence
+    const parts = sentencesOf(lines[0] || "").map(served); // the first of them, sentence by sentence
     const range = !result ? [] : no_top ? parts.slice(0, 1) : !rangeKnown ? [served(lines[0])]
       : fill((t["range_" + result.suits] || t.range_answered).replace(/\{c\}(?: of |\/)\{m\}/, typeof result.of === "number" ? "$&" : t.answers_only), {
         range: textOf("frame", "up_to", { top: amount(result.top), cur: result.currency }), c: result.counted, m: result.of,
@@ -4742,7 +4845,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     const gone = /^The proposal (?:people voted on|the organizer decided on) was deleted\./.exec(v.headline.text);
     /** The server's sentence, the first part of it bright. */
     const serverSays = () => {
-      const [first, ...rest] = v.headline.text.split(/(?<=\.) (?=[A-Z0-9])/).map(served);
+      const [first, ...rest] = sentencesOf(v.headline.text).map(served);
       return { bright: [first], soft: [rest.join(gap)], sealed: false, whole: true };
     };
     const unvoted = (/** @type {Plan[]} */ qs) => members.filter((/** @type {any} */ m) => qs.some((q) => q.none.includes(m.name))).length;
@@ -4782,7 +4885,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
         "title rv-lede" + (settled ? " marked" : "") + (String(bright.textContent).length > 64 ? " long" : "")),
       leadWhen && para(leadWhen, "rv-news num"), leadWhen && zone(),
       // the headline says already whose AI lists the names: then only how many have come
-      ...[gone && !head.whole && gone[0], unlisted && !(head.whole && v.headline.text.includes(v.unlisted_note)) && (head.sealed && names && names !== "listed" ? v.unlisted_note.split(/(?<=\.) /)[0] : v.unlisted_note), v.deleted_note, v.removed_note].filter(Boolean).map((x) => para(served(x), "rv-news")),
+      ...[gone && !head.whole && gone[0], unlisted && !(head.whole && v.headline.text.includes(v.unlisted_note)) && (head.sealed && names && names !== "listed" ? v.unlisted_note.replace(/\. [\s\S]*$/, ".") : v.unlisted_note), v.deleted_note, v.removed_note].filter(Boolean).map((x) => para(served(x), "rv-news")),
     ]);
 
     // ----- 2. the one next step, as a sentence for the reader's own AI, or that there is nothing to do
@@ -5544,6 +5647,9 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
   if (coarsePointer()) {
     // Touch-first: no Add to Cursor (see fillConnectSteps); the config is the way, so it is shown, not folded away.
     root.classList.add("coarse");
+    tryGo.after($("go-setup"));
+    tryGo.classList.add("primary");
+    $("go-setup").classList.remove("primary");
     cursorManual.open = true;
   }
 
@@ -5566,7 +5672,7 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     }
   } else {
     setInviteState("none");
-    if (/^#start$/.test(location.hash)) toStart(); // a link can lead straight to the sign-up, as the try-out's last button may
+    followStart(); // a link can lead straight to the sign-up, as the film and the try-out do
   }
 
   /**

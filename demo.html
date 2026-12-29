@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7pbQCme4tsFBbRUrI63IAYG2wDPawQK0uGLkDvjvdFo='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LtIj82oF1VNWogmDS7hpmXaqwpGwCUCjoei+YB3snvo='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Rendezvous 一分钟故事</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
@@ -16,6 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ddd7ff'/%3E%3Cstop offset='1' stop-color='%238f7fff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%2308080b'/%3E%3Ccircle cx='12.75' cy='16' r='6.25' fill='none' stroke='%23ededf0' stroke-width='1.6'/%3E%3Ccircle cx='19.25' cy='16' r='6.25' fill='none' stroke='%23ededf0' stroke-width='1.6'/%3E%3Cpath d='M16 10.66A6.25 6.25 0 0 1 16 21.34A6.25 6.25 0 0 1 16 10.66Z' fill='url(%23g)'/%3E%3C/svg%3E">
 <style>
+@view-transition { navigation: auto; }
 /* One file, nothing loaded from anywhere. The mountain is the plan: when the plan changes, the light changes. Violet light is somebody's own AI. */
 :root { --ink: 20, 30, 56; --violet: #6a55f0; --bar: 1.8;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
@@ -96,6 +97,7 @@ button { margin: 0; padding: 0; border: 0; background: none; color: inherit; fon
 .keys #play, .keys #again { background: rgba(var(--ink), .12); }
 .keys.done { gap: 10px; }
 .keys .go { flex: 1; display: flex; align-items: center; justify-content: center; height: 50px; padding: 0 16px; border-radius: 25px; background: #fff; color: #4a35c9; font-weight: 600; text-decoration: none; box-shadow: 0 12px 34px rgba(16, 10, 54, .34); }
+.keys .go.quiet { background: rgba(255, 255, 255, .2); color: #fff; box-shadow: none; }
 .note { left: 12px; right: 12px; bottom: 10px; font-size: 12.5px; line-height: 18px; text-align: center; color: rgba(var(--ink), .86); }
 @media (max-height: 700px) and (max-width: 959px) {
   .top { height: 44px; } #lang { min-height: 44px; } .parts { top: 40px; } #say { top: 62px; font-size: 25px; line-height: 31px; } [lang="en"] #say { font-size: 24px; line-height: 29px; }
@@ -136,7 +138,7 @@ button { margin: 0; padding: 0; border: 0; background: none; color: inherit; fon
     zh: {
       other: "EN", play: "播放", pause: "暂停", prev: "上一段", next: "下一段", again: "再看一遍",
       parts: ["约好去滑雪", "没说的话", "跟自己的 AI 说", "四个 AI 一起商量", "一个都没少"], note: "故事是虚构的。真用的时候，每句话都要你同意才会发。",
-      go: "用你自己的 AI 试试", url: "answer.html?demo=1&lang=zh",
+      go: "先试一句", url: "answer.html?demo=1&lang=zh", add: "加到我的 AI", setup: "index.html?look=dark&lang=zh#start",
       s_agree: "四个朋友约着去滑雪。", s_sam: "Sam 打了几个字，又删掉了。", s_truth: "大家都说好，其实都有话没说。", s_tell: "不好意思说的，就跟自己的 AI 说。", s_ask: "要告诉大家什么，AI 会先问你。",
       s_meet: "四个 AI 一起商量，谁的难处都没说破。", s_change: "商量着商量着，四个人都想去了。", s_came: "最后，一个都没少。", s_twist: "原来那个度假村，没人真想住。", s_end: "真正的原因，你的 AI 知道就够了。",
       chat: ["好啊！", "走起！", "可以呀", "去滑雪吧！住度假村，一人一间，含雪票，每人 1,650"], typed: "刚被裁，1,650 我出不起", never: ["刚被裁，1,650 我出不起", "一人一间，晚上又是我一个人", "膝盖有伤，不想扫大家的兴", "我也嫌贵，是怕你们说我抠"],
@@ -146,7 +148,7 @@ button { margin: 0; padding: 0; border: 0; background: none; color: inherit; fon
     en: {
       other: "中文", play: "Play", pause: "Pause", prev: "Back", next: "Next", again: "Watch again",
       parts: ["A ski trip", "What nobody says", "Telling their own AI", "The AIs talk it through", "Everyone makes it"], note: "Made-up story. In real use, you approve every message.",
-      go: "Try it with your own AI", url: "answer.html?demo=1&lang=en",
+      go: "Try it first", url: "answer.html?demo=1&lang=en", add: "Add it to my AI", setup: "index.html?look=dark&lang=en#start",
       s_agree: "Four friends plan a ski trip.", s_sam: "Sam types something, then deletes it.", s_truth: "Everyone says yes. Nobody says everything.", s_tell: "What’s hard to say, they tell their own AI.", s_ask: "It asks before it shares a word.",
       s_meet: "The AIs talk it through. Nobody’s reason comes up.", s_change: "Bit by bit, they all want to go.", s_came: "And everyone makes it.", s_twist: "Nobody wanted the resort. Not even Mei.", s_end: "Your AI knows why. Your friends don’t have to.",
       chat: ["Sure!", "I’m in!", "Sounds fun!", "Ski trip! Resort, own rooms, lift passes, 1,650 each"], typed: "Lost my job. Can’t do 1,650", never: ["Lost my job. Can’t do 1,650", "Own rooms? I’d be alone again", "My knee’s bad. I can’t ski", "I can’t afford it either"],
@@ -171,7 +173,7 @@ button { margin: 0; padding: 0; border: 0; background: none; color: inherit; fon
   if (!WORDS[lang]) lang = "en";
   let t = 0, air = 0, playing = false, who = 3, tapped = -9;
   /** A title as markup, cut into phrases: no line ends inside a Chinese word, and the phrases come one after the other. */
-  const cut = (s) => (lang === "zh" ? s.match(/[^，。？：]+[，。？：]*/g).map((x) => `<span>${x}</span>`).join("") : s.split(/(?<=[.?,]) /).map((x) => `<span>${x}</span>`).join(" "));
+  const cut = (s) => (lang === "zh" ? s.match(/[^，。？：]+[，。？：]*/g).map((x) => `<span>${x}</span>`).join("") : s.replace(/([.?,]) /g, "$1\n").split("\n").map((x) => `<span>${x}</span>`).join(" "));
 
   // everything on screen is worked out from t alone, so any second can be shown at once
   const clamp = (x) => Math.min(1, Math.max(0, x)), mix = (a, b, k) => a + (b - a) * k;
@@ -272,13 +274,25 @@ button { margin: 0; padding: 0; border: 0; background: none; color: inherit; fon
     for (const [x, y, r, v, a, p] of FLAKES) { const px = ((x * L.W + Math.sin(air * .5 + p) * 16 + air * v * .25) % (L.W + 40)) - 20, py = ((y * L.H + air * v) % (L.H + 40)) - 20; g.fillStyle = `rgba(255,255,255,${a * mix(.9, .75, m)})`; g.beginPath(); g.arc(px, py, r, 0, 7); g.fill(); }
   }
 
+  // ==================== on to the try-out, without a cut ====================
+  // The camera lets go of the mountain, three AIs drift off and one stays: the first picture of answer.html?demo=1 is the last one here.
+  const phone = matchMedia("(hover: none) and (pointer: coarse)").matches;
+  let left = 0, leaving = "", away = false;
+  function lead(a) {
+    if (a.target || still || leaving) return false; // a copy of this page elsewhere opens the try-out in a tab of its own
+    leaving = a.getAttribute("href").replace(/(?=#|$)/, "&film=1");
+    run(true);
+    return true;
+  }
+  addEventListener("pageshow", (e) => { if (e.persisted) { left = 0; leaving = ""; away = false; run(true); paint(); } });
+
   // ==================== one moment of the film ====================
   function paint() {
     const w = WORDS[lang], { W, H, zx, zw, s } = L;
     STARTS.forEach((from, i) => { $("parts").children[i].querySelector("i").style.transform = `scaleX(${clamp((t - from) / ((STARTS[i + 1] || END) - from))})`; });
 
     // the mountain: which light it stands in, whether it is in focus, how near we are
-    const dusk = go(T.change, T.change + 2.6), blur = go(.7, 1.9) * (1 - go(T.change - .1, T.change + 1.4)), into = go(T.came, T.home[3] + .8);
+    const dusk = go(T.change, T.change + 2.6), off = soft(left), quick = 1 - clamp(left * 2.4), blur = Math.max(go(.7, 1.9) * (1 - go(T.change - .1, T.change + 1.4)), off), into = go(T.came, T.home[3] + .8) * (1 - off);
     const white = .2 * go(.7, 1.9) + .5 * go(T.truth, T.truth + 1.2) - .14 * go(T.ask, T.ask + 1) - .42 * go(T.meet, T.meet + 1.4), z = 1.08 - .07 * out(t / 9) + .05 * go(T.meet, T.change + 3) + L.zoom * into, cy = mix(L.home, L.near, into);
     $("land").style.transform = `translate(${(W / 2 - 900 * s * z).toFixed(2)}px, ${(cy - 1128 * s * z).toFixed(2)}px) scale(${(s * z).toFixed(5)})`;
     $("dayB").style.opacity = blur; $("dusk").style.opacity = dusk; $("near").style.opacity = dusk; $("duskB").style.opacity = dusk * blur;
@@ -288,7 +302,7 @@ button { margin: 0; padding: 0; border: 0; background: none; color: inherit; fon
     // the title
     const k = Math.max(0, SAID.filter(([from]) => from <= t).length - 1), said = w[SAID[k][1]], until = SAID[k + 1] ? SAID[k + 1][0] : 1e9;
     if ($("say").dataset.s !== said) { $("say").dataset.s = said; $("say").innerHTML = cut(said); }
-    [...$("say").children].forEach((e, i) => { const a = out((t - SAID[k][0] - i * .28) / .9), z2 = clamp((t - until + .32) / .32); e.style.opacity = a * (1 - z2); e.style.transform = `translateY(${((1 - a) * 16 - z2 * 8).toFixed(2)}px)`; e.style.filter = a < 1 || z2 ? `blur(${((1 - a) * 10 + z2 * 6).toFixed(2)}px)` : "none"; });
+    [...$("say").children].forEach((e, i) => { const a = out((t - SAID[k][0] - i * .28) / .9), z2 = clamp((t - until + .32) / .32); e.style.opacity = a * (1 - z2) * quick; e.style.transform = `translateY(${((1 - a) * 16 - z2 * 8 - (1 - quick) * 14).toFixed(2)}px)`; e.style.filter = a < 1 || z2 ? `blur(${((1 - a) * 10 + z2 * 6).toFixed(2)}px)` : "none"; });
 
     // the group chat, and what stands behind it
     const gone = go(T.tell + .1, T.tell + .8), back = go(T.truth, T.truth + .9);
@@ -324,7 +338,7 @@ button { margin: 0; padding: 0; border: 0; background: none; color: inherit; fon
     // light
     g.clearRect(0, 0, W, H);
     snow(dusk);
-    const win = [W / 2, cy - 40 * s * z], arrived = T.home.reduce((q, from) => q + go(from + 1.2, from + 1.6), 0) / 4, up = go(T.twist - .2, T.twist + 1.3);
+    const win = [W / 2, cy - 40 * s * z], arrived = T.home.reduce((q, from) => q + go(from + 1.2, from + 1.6), 0) / 4 * (1 - off), up = go(T.twist - .2, T.twist + 1.3);
     if (arrived > 0) { g.save(); g.globalCompositeOperation = "screen"; ball(win[0], win[1], 0, 240 * s * z, [[0, col([255, 190, 110], .62 * arrived)], [.35, col([255, 150, 80], .24 * arrived)], [1, col([255, 130, 70], 0)]]); g.restore(); }
     const ring = clamp((t - T.change) / 1.7); // the moment it changes
     if (ring > 0 && ring < 1) { const r = 60 + out(ring) * Math.max(W, H) * .75, q = g.createRadialGradient(W / 2, py + ph / 2, r * .72, W / 2, py + ph / 2, r); q.addColorStop(0, "rgba(255,220,190,0)"); q.addColorStop(.8, `rgba(255,214,190,${.42 * (1 - ring)})`); q.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = q; g.fillRect(0, 0, W, H); }
@@ -337,6 +351,7 @@ button { margin: 0; padding: 0; border: 0; background: none; color: inherit; fon
       // home, along a curve, and in at the window
       const side = L.meet[i][0] < W / 2 ? -1 : 1; x = mix(x, win[0], h) + side * Math.sin(Math.PI * h) * zw * .2; y = mix(y, win[1], h) - Math.sin(Math.PI * h) * 40; r = mix(r, 5, soft(h * 1.25)); o *= 1 - go(T.home[i] + 1.15, T.home[i] + 1.5);
       if (up > 0) { const u = go(T.twist - .2 + i * .12, T.twist + 1 + i * .12); x = mix(win[0], L.last[i][0], u); y = mix(win[1], L.last[i][1], u) + Math.sin(air * 1.1 + i * 1.7) * 1.4; r = mix(4, 23, u) + (who === i && t > T.twist + 1 ? 3 : 0); o = clamp(u * 3); }
+      if (left > 0) { if (i) { o *= quick; y -= 40 * off; } else { x = mix(x, W / 2, off); y = mix(y, H * .5, off); r = mix(r, 40, off); } }
       // a thread from every AI to the plan they share
       const tie = go(T.plan + .5 + i * .1, T.plan + 1.4 + i * .1) * (1 - leave);
       if (tie > 0) {
@@ -352,8 +367,9 @@ button { margin: 0; padding: 0; border: 0; background: none; color: inherit; fon
 
     // the end: whoever is tapped, their line comes into focus
     const open = go(T.twist + .9, T.twist + 1.5), fresh = Math.min((air - tapped) / .7, 1), line = $("never").firstElementChild; if (line.textContent !== w.never[who]) line.textContent = w.never[who];
-    const clear = tapped > 0 ? out(fresh) : go(T.twist + 1.3, T.twist + 2.6); put($("never"), open, { y: (1 - open) * 12, s: mix(.94, 1, tapped > 0 ? out(fresh) : open) }); line.style.color = `rgba(22,32,58,${mix(.35, 1, clear).toFixed(2)})`; line.style.textShadow = "none"; line.style.filter = clear < 1 ? `blur(${((1 - clear) * 5).toFixed(2)}px)` : "none";
-    NAMES.forEach((name, i) => { const e = $("who" + i); put(e, open * (who === i ? 1 : .82), {}); e.setAttribute("aria-expanded", String(open > 0 && who === i)); e.setAttribute("aria-label", w.ai(name)); });
+    const clear = tapped > 0 ? out(fresh) : go(T.twist + 1.3, T.twist + 2.6); put($("never"), open * quick, { y: (1 - open) * 12, s: mix(.94, 1, tapped > 0 ? out(fresh) : open) }); line.style.color = `rgba(22,32,58,${mix(.35, 1, clear).toFixed(2)})`; line.style.textShadow = "none"; line.style.filter = clear < 1 ? `blur(${((1 - clear) * 5).toFixed(2)}px)` : "none";
+    NAMES.forEach((name, i) => { const e = $("who" + i); put(e, open * quick * (who === i ? 1 : .82), {}); e.setAttribute("aria-expanded", String(open > 0 && who === i)); e.setAttribute("aria-label", w.ai(name)); });
+    for (const id of ["parts", "keys", "note"]) $(id).style.opacity = quick;
     keys();
   }
 
@@ -364,7 +380,9 @@ button { margin: 0; padding: 0; border: 0; background: none; color: inherit; fon
     box.dataset.k = k + lang;
     box.classList.toggle("done", done);
     const b = (id, i, name) => `<button type="button" id="${id}" aria-label="${name}">${icon(i)}</button>`;
-    box.innerHTML = done ? `<a class="go" id="go" href="${w.url}">${w.go}</a>` + b("again", "again-i", w.again)
+    // into the reader's own AI first, where one takes a connector: on a computer. On a phone the try-out, which needs only copy and paste
+    const to = (id, url, text, first) => `<a class="go${first ? "" : " quiet"}" id="${id}" href="${url}">${text}</a>`, two = [to("add", w.setup, w.add, !phone), to("go", w.url, w.go, phone)];
+    box.innerHTML = done ? (phone ? two.reverse() : two).join("") + b("again", "again-i", w.again)
       : b("prev", "prev-i", w.prev) + b("play", playing ? "pause-i" : "play-i", playing ? w.pause : w.play) + b("next", "next-i", w.next);
     if (had) ($(had) || $("go") || $("play")).focus();
   }
@@ -377,6 +395,7 @@ button { margin: 0; padding: 0; border: 0; background: none; color: inherit; fon
     last = now;
     air += step;
     if (playing) { t = Math.min(END, t + step); if (t >= END) playing = false; }
+    if (leaving) { left = Math.min(1, left + step / 1.15); if (left === 1 && !away) { away = true; location.href = leaving; } }
     paint();
     if (turning) requestAnimationFrame(tick);
   }
@@ -399,6 +418,8 @@ button { margin: 0; padding: 0; border: 0; background: none; color: inherit; fon
   function prev() { const i = partAt(); part(!still && t - STARTS[i] > 2 ? i : i - 1); }
 
   document.addEventListener("click", (e) => {
+    const on = e.target.closest(".go");
+    if (on && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && lead(on)) return e.preventDefault();
     const b = e.target.closest("button");
     if (!b) return;
     if (b.dataset.open) { who = Number(b.dataset.open); tapped = still ? air - 9 : air; if (still) tapped = -9; paint(); }
