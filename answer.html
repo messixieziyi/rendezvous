@@ -8,7 +8,7 @@
   One file, no other request than the API's. The policy allows the one script and the one style by their hashes.
   Ready to publish: the operator's name and the privacy email are filled in.
 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-36OhZS+/UgqJNSNXNGY6KLxdXqBLVFs1TSym2T2reWo='; style-src 'sha256-1GBNu/Gm2teL6kwF2vkYElSddarSslCB8Sx3bVWiMTs='; img-src data: 'self'; connect-src https://zufosnvjijhqeepvawhi.supabase.co; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XephHKusPwbn2nDO8Mp/kjM+nMLLIWZMRlNJjDrTbiA='; style-src 'sha256-/CPsIe5OboI4luEmS2nbXgSByynVlTMYBAmjKybTl/I='; img-src data: 'self'; connect-src https://zufosnvjijhqeepvawhi.supabase.co; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -445,7 +445,11 @@ textarea { margin: 0; font: inherit; color: inherit; }
 /* the try-out: what to borrow, and the word that nothing is kept */
 .aw-ideas { display: grid; gap: var(--s2); }
 .aw-chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.aw-chip { min-height: calc(var(--row) - var(--s1)); padding: 0 var(--s4); border-radius: calc(var(--row) / 2); background: var(--card); color: var(--accent); font-size: var(--fs-sub); line-height: var(--lh-sub); }
+.aw-chip { min-height: calc(var(--row) - var(--s1)); padding: var(--s1) var(--s4); border-radius: calc(var(--row) / 2); background: var(--card); color: var(--accent); font-size: var(--fs-sub); line-height: var(--lh-sub); text-align: start; overflow-wrap: anywhere; }
+.aw-sec > .card + .card.list, .aw-sec > .card + .aw-go { margin-top: var(--s3); }
+.aw-sec > .aw-in + .card { margin-top: var(--s2); }
+.aw-if { display: grid; gap: var(--s2); margin-top: var(--s2); }
+.aw-why .aw-chip { background: var(--accent-soft); }
 .aw-chip[aria-pressed="true"] { background: var(--accent-soft); box-shadow: inset 0 0 0 var(--ring) var(--accent); font-weight: var(--w-strong); }
 .aw-flag { margin-top: var(--s2); padding: var(--s1) var(--s3); border-radius: var(--r-ctl); background: var(--accent-soft); color: var(--text); text-align: center; }
 .aw-flag + .head, .nav + .aw-flag { margin-top: 0; }
@@ -561,6 +565,10 @@ textarea { margin: 0; font: inherit; color: inherit; }
 .aw-here .title, .aw-here .lead { text-wrap: balance; }
 .aw-here .head:has(+ .aw-was) .title { font-size: var(--fs-head); line-height: var(--lh-head); }
 .aw-here .head + .aw-in { margin-top: calc(var(--s2) * -1); text-align: center; text-wrap: balance; }
+/* what the organizer wrote, above the way to answer it */
+.aw-asks { display: grid; gap: var(--s3); }
+.aw-here .aw-note { margin-inline: auto; }
+.aw-now { text-align: center; text-wrap: balance; }
 .aw-was { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .aw-here .aw-bub.aw-box { max-width: 100%; border: 0; border-radius: var(--r-card); box-shadow: var(--shadow-float); }
 .aw-here .aw-bub.aw-box:focus-visible { outline: var(--ring) solid var(--accent); }
@@ -1128,6 +1136,13 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
     inv_rest: ["The group sees the rest with your name.", "其他的回答，大家能看到是你的。"],
     inv_rest_all: ["The group sees all of this with your name.", "这些回答，大家能看到是你的。"],
     inv_go_only: ["Give my answer", "开始回答"],
+    inv_plan: ["There is a plan to vote on. You see it once you give your name.", "有 1 个方案等你投票，填个名字就能看到。"],
+    inv_plans: ["There are {n} plans to vote on. You see them once you give your name.", "有 {n} 个方案等你投票，填个名字就能看到。"],
+    inv_vote: ["See and vote", "去看方案，投票"],
+    a_see: ["See the plans", "看方案"],
+    a_only_name: ["Everyone taking part will see that you came, by this name. You say yes or no to each plan next.", "参加的人会看到你来了，用的是这个名字。下一步就能看到方案，一个一个投。"],
+    a_say_first: ["Say what you need first", "想先说预算或要求"],
+    inv_first: ["Tell the AI here first", "先在这里跟 AI 说说"],
     inv_go: ["No AI app? Answer here", "没有 AI？在这里回答"],
     // The time is the measured one (src/measure.mjs): about a minute where the group sees budgets, a minute or two where
     // the page first has to say who sees the number.
@@ -1197,7 +1212,11 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
     l_need_name: ["Add your first name", "写上你的名字"],
     l_name_ph: ["First name", "你的名字"],
     l_edit: ["Edit", "改几个字"],
-    l_done: ["Done", "改好了"],
+    l_typed: ["You wrote this a moment ago. The group can't see it.", "你刚才写的，大家看不到。"],
+    l_typed_use: ["Put it in", "放进去"],
+    l_empty: ["The box is empty, so there is nothing to send. Write a line first.", "框里还是空的，发不出去。先写一句。"],
+    l_empty_typed: ["The box is empty, so there is nothing to send. Write a line, or tap “Put it in” below.", "框里还是空的，发不出去。先写一句，或者点下面的“放进去”。"],
+    l_unsent: ["Not sent yet. It goes out when you tap “Send to the group”.", "还没发出去。点“发给大家”才会发。"],
     l_new: ["Get a new line", "换一句"],
     l_send: ["Send to the group", "发给大家"],
     l_kept: ["Also in your answer", "你之前还说了"],
@@ -1218,10 +1237,18 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
     h_start_why: ["It writes one line for the group. You read it first.", "它帮你写一句发给大家，先给你看。"],
     h_own: ["Use my own AI", "用我自己的 AI"],
     h_none: ["Write it myself", "不用 AI，我自己写"],
+    h_as_is: ["Use my words as they are", "不改了，就用我写的"],
     h_title: ["What do you really think?", "你心里怎么想的？"],
     h_lead: ["Just say it. I'll write one line for the group and leave the reason out, unless it's an allergy.", "直说就行。我帮你写一句发给大家，原因不写进去，过敏这类除外。"],
     h_ph: ["Say it the way you'd tell a friend", "就像跟朋友说一样"],
     h_ph_more: ["Your answer", "你的回答"],
+    h_more: ["Change or add", "修改或补充"],
+    h_change: ["What's new?", "想改什么，或者补充什么？"],
+    h_change_lead: ["Say only that. The rest of your line stays.", "只说新的就行，没提到的都留着。"],
+    h_ph_change: ["Like: July works too", "比如：七月也可以"],
+    h_now: ["The group reads now: ", "大家现在看到的："],
+    n_title: ["{org} left a message", "{org}给大家留了话"],
+    n_reply: ["Answer", "回答"],
     h_starts: ["Ways to start", "可以这样开头"],
     h_i_money: ["It costs too much", "有点贵"],
     h_t_money: ["It's too expensive for me right now, but please don't tell them. I do want to go.", "说实话太贵了，我这两个月没发工资，但是千万别让他们知道。其实我挺想去的。"],
@@ -1230,6 +1257,8 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
     h_i_room: ["Someone I'd rather not room with", "不想跟谁一起"],
     h_t_room: ["Leo is bringing his girlfriend. She and I fell out, so I don't want to share a room with her.", "Leo 要带他女朋友来，我跟她闹过，挺尴尬的，不想跟她住一间。"],
     h_go: ["Write my line", "帮我写成一句话"],
+    h_go_reply: ["Next: see what goes out", "下一步：看看要发的话"],
+    h_unsent: ["Not sent yet.", "还没发出去。"],
     h_writing: ["Writing", "正在写"],
     h_was: ["You said: ", "你刚才说："],
     h_enough: ["Skip this, just write it", "先不说这个，直接写"],
@@ -1250,6 +1279,8 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
       "你的底线我们不存，记在这个浏览器里。有方案要对，或者你改了底线，就会和方案一起发给 Claude，到了 Anthropic 那边，跟你说的话一样删除。在这里全部删掉，就不会再发。"],
     h_tell: ["One thing to say directly", "有件事最好直接跟人说一声"],
     h_yours: ["The group doesn't see this", "大家看不到这些"],
+    h_amount: ["This has an amount in it, and the group will read it. Tap Edit to take it out.", "这句里有金额，大家会看到。不想说的话，点「改几个字」去掉。"],
+    h_yours_none: ["Nothing this time. Is there something they shouldn't know? Tap \"Not quite\" and tell me.", "这次没有。有什么不想让大家知道的，点「不太对，我再说说」告诉我。"],
     h_left: ["Left out of the line", "这些没写进去"],
     h_keep: ["When there is a new plan, I'll check it against these", "以后有新方案，我拿这几条帮你对一遍"],
     h_keep_where: ["Kept in this browser, not by us. Delete any of them whenever you like.", "记在这个浏览器里，我们不存，随时可以删。"],
@@ -1275,8 +1306,8 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
     t_bad: ["Not really", "没觉得"],
     t_good_demo: ["Yes, I would", "会"],
     t_bad_demo: ["Not really", "不太会"],
-    t_who: ["Goes without your name. The people who run Rendezvous read it, with an AI's help.", "不带名字。运营 Rendezvous 的人会看，也会用 AI 帮着看。"],
-    t_more: ["Anything to add?", "想多说一句吗？"],
+    t_who: ["Goes without your name, and not to the group. The people who run Rendezvous read it, with an AI's help.", "不带名字，群里也看不到。运营 Rendezvous 的人会看，也会用 AI 帮着看。"],
+    t_more: ["Anything to tell the people who run Rendezvous?", "想跟运营 Rendezvous 的人多说一句吗？"],
     t_ph: ["What helped, or got in the way", "哪里好用，哪里卡住了"],
     t_send: ["Send", "发送"],
     t_skip: ["No, that's all", "不用了"],
@@ -1377,6 +1408,7 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
       "To ask again, {org} starts a new one. People who compare the two results may learn more.",
       "想重新问一次，要由{org}重新发起。把两次结果放在一起比，可能看出更多。"],
     bo_label: ["Budget", "预算"],
+    bo_seen_vote: ["The group sees it with your name. Rather not say? Leave it empty and just vote.", "大家能看到是你写的。不想说就空着，直接投票就行。"],
     bo_seen: ["The group sees it with your name. If you leave it empty, they can see that too.", "大家能看到是你写的。不写也行，大家会看到你没写。"],
     optional: ["optional", "选填"],
     of_label: ["I can give", "我能出"],
@@ -1459,6 +1491,9 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
     r_more_limits: [
       "We don't store your limits, or what the AI says of each plan. This browser does, and anyone who uses it can see them. They go when you delete the limits or your answer here.",
       "你的底线，还有 AI 对每个方案的看法，我们不存，存在这个浏览器里，用这个浏览器的人都能看到。在这里删掉底线或者删掉你的回答，就没了。"],
+    r_more_line: [
+      "A line you haven't sent yet waits in this tab with your limits, in case the page loads again. Close the tab and it is gone.",
+      "还没发出的那句话和底线，会先留在这个标签页里，免得页面重新加载就没了。关掉标签页就没了。"],
     r_more_stats: ["The words in your answer, your dates and your votes may be counted in totals that hold no names.", "你回答里的文字、日期和投票，可能计入不含名字的汇总统计。"],
     r_more_count: [
       "We count how many people copy the text for their own AI, and how many answers an AI helped to write. The counts hold no names.",
@@ -1557,6 +1592,21 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
     v_mine_yes: ["Your vote: yes", "你投了：可以"],
     v_mine_no: ["Your vote: no", "你投了：不行"],
     v_change: ["Tap the other one to change it.", "想改就点另一个。"],
+    o_every: ["Say yes or no to each one. More than one yes is fine.", "每个方案单独投，“可以”能投不止一个。"],
+    o_before: ["Plans you voted on before ({n})", "之前投过的方案（{n}）"],
+    v_if: ["What would make it a yes? You see the line before anything is sent.", "改什么你就可以？点一个，发之前先给你看。"],
+    v_yes_if: ["Yes, but something has to fit? Say it in a line.", "可以，但有个条件？写一句。"],
+    v_if_top: ["“{what}” has {n} yes so far, and you said no.", "“{what}”现在有 {n} 个人可以，你投了不行。"],
+    v_if_cost: ["Cheaper", "便宜一点"],
+    v_if_when: ["Other days", "换个时间"],
+    v_if_part: ["Without one part", "去掉一样"],
+    v_if_what: ["Something else", "换一个"],
+    v_if_own: ["In my words", "我自己说"],
+    v_if_t_cost: ["“{what}” would work for me if it cost less.", "「{what}」便宜一点的话，我可以。"],
+    v_if_t_when: ["“{what}” would work for me on other days.", "「{what}」换个时间的话，我可以。"],
+    v_if_which: ["Which part?", "去掉哪一样？"],
+    v_if_t_part: ["“{what}” would work for me without this: {part}.", "「{what}」去掉「{part}」这一样，我就可以。"],
+    v_if_t_what: ["“{what}” isn't for me. I'd say yes to something of another kind.", "「{what}」我不太合适，换个别的我可以。"],
     v_free: ["Yes does not book or charge anything.", "点“可以”不用付款，也不算预订。"],
     v_price: [
       "Your yes or no on an option with a price shows the others which side of that price your limit is on. So does a vote you leave out beside ones you gave. The group already has the result: you can leave this out.",
@@ -1825,11 +1875,16 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
     busy: false, fresh: false, copied: null, own: false, open: {}, confirm: false, armedAt: 0, ai: null, aiOpen: false, asOther: false,
     read: "",        // the question as the first screen showed it
     recheck: [], anyway: {}, last: null, loadedAt: 0, focus: null, depth: 0,
+    typed: "",       // what somebody wrote for our AI before they chose to write the line by hand: only they see it, and it is theirs to put in
+    why: 0,          // the plan that got a no just now: under it stands what would turn it
+    part: 0,         // the plan of which somebody is saying which part has to go
+    yes: 0,          // the plan that got a yes just now: under it stands the way to say on what condition
     // a person's own AI: which step of the view "ai" is on (copy, go, paste), what stands in the paste box, and what is wrong with it
     step: "copy", pasted: "", wrong: "", all: false, editing: false, counted: false,
     tell: null,      // the question on how it went: { place, mood, text, state }
     demo: null,      // the try-out: { idea, example, line, open }
-    help: null,      // our AI on this page (helper.js): { said, ask, answer, left, keep, tell, wrong }
+    help: null,      // our AI on this page (helper.js): { said, ask, answer, left, had, keep, tell, wrong }
+    reply: null,     // the organizer's note that is being answered: { id, text }
     fits: null,      // what it says of the plans: { state, by }
   };
 
@@ -1968,7 +2023,7 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
   const asks = (/** @type {any} */ f, /** @type {string} */ what) => f.ask.asks.includes(what);
   /** Whether the way over a person's own AI is offered: its line needs an ask that takes words. */
   const byAi = (/** @type {any} */ f) => !!f && asks(f, "words");
-  const emptyDraft = () => ({ way: "form", said: "", name: "", budget: "", typed: "", skip: false, back: false, offer: "", must: "", avoid: "", wish: "", wishing: false, dates: /** @type {string | null} */ (null), days: /** @type {string[]} */ ([]) });
+  const emptyDraft = () => ({ way: "form", brief: false, said: "", name: "", budget: "", typed: "", skip: false, back: false, offer: "", must: "", avoid: "", wish: "", wishing: false, dates: /** @type {string | null} */ (null), days: /** @type {string[]} */ ([]) });
   /** The form with a person's own answer in it. @param {any} me */
   function draftOf(me) {
     const m = me.me, max = m.limit && m.limit !== "pass" ? m.limit.max : m.budget ? m.budget.max : null;
@@ -1987,7 +2042,7 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
     if (asks(f, "limit_private") && !hasNumber(d) && !d.skip && !d.back && !free) return "a_need_budget";
     if (d.dates === "part" && !d.days.length) return "a_need_days";
     const said = ["said", "offer", "must", "avoid", "wish"].some((k) => d[k].trim()) || d.dates || hasNumber(d);
-    if (!asks(f, "limit_private") && !said) return "a_need_any";
+    if (!asks(f, "limit_private") && !said && !(me ? me.options.length : f.plans)) return "a_need_any"; // where there are plans, a name is enough to vote
     return null;
   }
 
@@ -2428,7 +2483,8 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
 
   // ==================== our AI on this page, for a friend who has none at hand ====================
   // There only where the server says `helper: true` (helper.ts). One person, one question at the most, one line to approve: no thread. What they say
-  // here goes to the server for that one request, and the page keeps it in memory for the visit. Only their limits stay, in this browser, where they
+  // here goes to the server for that one request, and the page keeps it in memory for the visit. The line it wrote waits in this tab until it is sent,
+  // because a phone loads a page again when it likes (0.13.1). Only their limits stay, in this browser, where they
   // can see and delete them, and beside them what the AI said of the plans of now, so that a page loaded again asks nothing.
 
   /** Whether our AI answers for this group, and takes words. */
@@ -2437,7 +2493,7 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
   const orb = (cls = "") => el("div", { class: "orb" + (cls && " " + cls), "aria-hidden": "true" });
 
   // ---------- what this browser keeps, by the person's key: the limits, and what the AI said of the plans (`of`: a mark of which plans) ----------
-  const LIMITS = 4;
+  const LIMITS = 8;
   const keptAt = (/** @type {string} */ key) => "rdv.keep." + key.slice(0, 12);
   /** @param {string} key @returns {{ limits: string[], of: string, by: Record<string, any> | null }} */
   function keptOf(key) {
@@ -2472,13 +2528,60 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
   // ---------- saying it ----------
   const STARTS = [["h_i_money", "h_t_money"], ["h_i_body", "h_t_body"], ["h_i_room", "h_t_room"]];
 
-  function toHelper() {
+  /** What the talk starts from. `had`: the limits this browser keeps already; what the AI writes down goes beside them. @param {string[]} [had] */
+  const newHelp = (had = S.key ? limitsOf(S.key) : []) => ({ said: "", ask: "", answer: "", left: [], had, keep: had, tell: "", wrong: "", way: false });
+  /** The limits of before with the new ones, each once. @param {string[]} had @param {string[]} more */
+  const together = (had, more) => [...had, ...more.filter((x) => !had.includes(x))].slice(-LIMITS);
+
+  /** @param {any} [note] the organizer's note that this answers @param {boolean} [replace] */
+  function toHelper(note, replace) {
     if (sameBrowser()) return;
-    if (!S.draft) S.draft = S.me ? draftOf(S.me) : emptyDraft();
+    if (!S.draft || S.view === "home") S.draft = S.me ? draftOf(S.me) : emptyDraft();
     S.draft.way = "ai";
-    S.help = { said: "", ask: "", answer: "", left: [], keep: S.key ? limitsOf(S.key) : [], tell: "", wrong: "", way: false };
+    S.reply = note || null;
+    S.help = newHelp();
     S.focus = COMPUTER ? "f-here" : null; // on a phone the keyboard would cover what the page says first
-    go("here");
+    go("here", replace);
+  }
+
+  // ---------- the line that waits to be sent, in this tab alone: { ref, as, line, keep, reply } ----------
+  const WAITS = "rdv.line";
+  /** Whose line it is: a new person's, a change of the one whose page is open, or another person's on this phone. */
+  const whose = () => (S.me ? "change" : S.asOther ? "other" : "new");
+  function keepLine() {
+    if (!S.help || !asked()) return;
+    try {
+      sessionStorage.setItem(WAITS, JSON.stringify({ ref: asked().room.ref, as: whose(), line: S.draft.said, keep: S.help.keep, reply: S.reply ? S.reply.id : 0 }));
+    } catch {
+      // a browser that keeps nothing: a page that is loaded again starts from the beginning
+    }
+  }
+  function dropLine() {
+    try {
+      sessionStorage.removeItem(WAITS);
+    } catch {
+      // nothing was kept
+    }
+  }
+  /** The page was loaded again in the middle of it. @param {any} was the history's own state @returns {boolean} whether there is something to go on with */
+  function helperBack(was) {
+    if (!was.ours || !helps()) return false;
+    const note = S.me && S.me.notes ? S.me.notes.find((/** @type {any} */ n) => n.id === was.reply) : null;
+    let kept = null;
+    try {
+      kept = JSON.parse(sessionStorage.getItem(WAITS) || "null");
+    } catch {
+      kept = null;
+    }
+    if (was.view !== "line" || !kept || kept.ref !== asked().room.ref || kept.as !== whose() || typeof kept.line !== "string" || !kept.line) {
+      toHelper(note, true);
+      return true;
+    }
+    S.draft = { ...(S.me ? draftOf(S.me) : emptyDraft()), way: "ai", said: kept.line };
+    S.reply = note;
+    S.help = { ...newHelp(), keep: (Array.isArray(kept.keep) ? kept.keep : []).filter((/** @type {any} */ x) => typeof x === "string" && x).slice(0, LIMITS) };
+    go("line", true);
+    return true;
   }
   /** One request: what they said, with their answer when it asked something. @param {boolean} [enough] no more questions */
   async function askHelper(enough) {
@@ -2491,7 +2594,7 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
     Object.assign(h, { wrong: "", tell: "", way: false });
     render();
     const r = await call("ai/line", {
-      ...(S.me ? { key: S.key } : { invite: INVITE }), lang, said: h.said.trim(), ...(h.ask ? { asked: h.ask, answer: h.answer.trim() } : {}), ...(enough || h.ask ? { enough: true } : {}),
+      ...(S.me ? { key: S.key } : { invite: INVITE }), lang, said: h.said.trim(), ...(h.ask ? { asked: h.ask, answer: h.answer.trim() } : {}), ...(enough || h.ask ? { enough: true } : {}), ...(S.me && S.reply ? { reply_to: S.reply.id } : {}),
     }, 40000);
     S.busy = false;
     if (S.view !== "here" || S.help !== h) return;
@@ -2509,27 +2612,31 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
       Object.assign(h, { ask: "", answer: "", tell: say1 || "", wrong: say1 ? "" : "h_nothing", way: true });
       return render(true);
     }
-    Object.assign(h, { left: left_out || [], keep: (keep || []).slice(0, LIMITS), tell: say1 || "" });
+    Object.assign(h, { left: left_out || [], keep: together(h.had, keep || []), tell: say1 || "" });
     Object.assign(S.draft, { said: tidyLine(line).text, way: "ai" });
     S.wrong = "";
+    keepLine();
     go("line");
   }
 
   function vHere() {
-    const h = S.help, more = !!h.ask;
+    const h = S.help, more = !!h.ask, note = S.reply, now = S.me && S.me.me.said, ph = tell(more || note ? "h_ph_more" : now ? "h_ph_change" : "h_ph");
     const box = /** @type {HTMLTextAreaElement} */ (el("textarea", {
-      class: "aw-bub mine aw-box", id: "f-here", rows: more ? "2" : "4", maxlength: "1000", placeholder: tell(more ? "h_ph_more" : "h_ph"), "aria-label": tell(more ? "h_ph_more" : "h_ph"), autocapitalize: "sentences",
+      class: "aw-bub mine aw-box", id: "f-here", rows: more ? "2" : "4", maxlength: "1000", placeholder: ph, "aria-label": ph, autocapitalize: "sentences",
     }));
     box.value = more ? h.answer : h.said;
-    const write = slow("btn block primary", tell(S.busy ? "h_writing" : "h_go"), () => askHelper());
-    const starts = more ? null : el("div", { class: "aw-chips", role: "group", "aria-label": tell("h_starts") }, STARTS.map(([name, text]) => button("aw-chip", tell(name), () => {
+    const write = slow("btn block primary", tell(S.busy ? "h_writing" : note && !more ? "h_go_reply" : "h_go"), () => askHelper());
+    const starts = more || note || now ? null : el("div", { class: "aw-chips", role: "group", "aria-label": tell("h_starts") }, STARTS.map(([name, text]) => button("aw-chip", tell(name), () => {
       h.said = box.value = tell(text);
       paint();
       box.focus();
     })));
+    // with something in the box this button takes it along: four played friends wrote here, tapped "write it myself", and believed that their words were out
+    const own = button("link", "", () => toMyLine(note, !h.way && !!h.said.trim()), { id: "own" });
     const paint = () => {
       const empty = !box.value.trim();
       if (starts) starts.hidden = !empty;
+      own.textContent = tell(empty || h.way ? "h_none" : "h_as_is");
       write.setAttribute("aria-disabled", String(empty || S.busy));
     };
     box.addEventListener("input", () => {
@@ -2542,16 +2649,19 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
     return [
       back(S.me ? "home" : "invite"),
       el("div", { class: "aw-orb" }, orb(S.busy ? "busy" : "")),
-      more ? top(null, h.ask) : top(null, tell("h_title"), tell("h_lead")),
+      more ? top(null, h.ask) : note ? top(null, tell("n_title", { org: orgName() })) : now ? top(null, tell("h_change"), tell("h_change_lead")) : top(null, tell("h_title"), tell("h_lead")),
+      note && !more ? bubble(words(note.text), "aw-note") : null,
+      now && !more ? el("p", { class: "aw-in note quiet aw-now" }, [tell("h_now"), words(now)]) : null,
       more ? el("p", { class: "aw-in note quiet aw-was" }, [tell("h_was"), words(h.said)]) : null,
       h.tell ? el("div", { class: "callout", role: "status" }, p("", h.tell)) : null,
       el("div", { class: "aw-go" }, [
         box, starts, h.wrong ? p("note error", tell(h.wrong), { role: "alert" }) : null, write,
+        (note || S.me) && !more ? p("sub quiet", tell("h_unsent") + gap() + tell("h_start_why")) : null, // four of four played friends typed their answer here and closed the page
         more ? button("link", tell("h_enough"), () => {
           h.answer = "";
           askHelper(true);
         }) : null,
-        h.way ? button("link", tell("h_none"), toForm) : null,
+        S.me && !more ? own : h.way ? button("link", tell("h_none"), () => (S.me ? toMyLine(note) : toForm())) : null,
       ]),
       p("aw-in note quiet aw-whose", tell("h_whose")),
       card(fold("whose", tell("h_where"), [p("", tell("h_where_1")), p("", tell("h_where_2")), p("", tell("h_where_3")), p("", tell("h_where_4"))]), "list"),
@@ -2564,13 +2674,15 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
     if (!h) return null;
     return [
       h.tell ? el("div", { class: "callout" }, [el("strong", {}, tell("h_tell")), p("", h.tell)]) : null,
-      h.left.length || h.keep.length ? section(tell("h_yours"), card([
+      section(tell("h_yours"), !h.left.length && !h.keep.length ? card(p("sub", tell("h_yours_none")), "aw-form") : card([
         h.left.length ? el("div", {}, [p("sub quiet", tell("h_left")), el("ul", { class: "aw-left" }, h.left.map((/** @type {string} */ x) => el("li", {}, x)))]) : null,
         !h.keep.length ? null : !store.ok() ? p("note quiet", tell("h_keep_no")) : el("div", {}, [p("sub quiet", tell("h_keep")), limitTags(h.keep, (rest) => {
+          h.had = h.had.filter((/** @type {string} */ x) => rest.includes(x));
           h.keep = rest;
+          keepLine();
           render();
         }), p("note quiet", tell("h_keep_where"))]),
-      ], "aw-form aw-yours")) : null,
+      ], "aw-form aw-yours")),
     ];
   }
 
@@ -2608,10 +2720,13 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
     if (!f) return S.me.decided ? null : p("aw-fit sub quiet", tell("h_fit_none"));
     return el("div", { class: "aw-fit is-" + f.fits }, [
       el("p", {}, [orb("tiny"), el("strong", {}, tell(f.fits === "yes" ? "h_fit_yes" : f.fits === "no" ? "h_fit_no" : "h_fit_unsure"))]), f.because ? p("sub", f.because) : null, p("note quiet", [tell("h_fit_only"), (fits.first = fits.first || o.id) === o.id ? gap() + tell("h_fit_wrong") : null]),
-      f.line && S.me.me.can_change && byAi(asked()) ? button("btn aw-soft", tell("h_fit_say"), () => {
+      f.fits === "no" && S.me.me.can_change && byAi(asked()) && (f.line || helps()) ? button("btn aw-soft", tell("h_fit_say"), () => {
+        if (!f.line) return toHelper();
         S.draft = { ...draftOf(S.me), way: "ai", said: f.line };
-        S.help = { said: "", ask: "", answer: "", left: [], keep: limitsOf(S.key), tell: "", wrong: "", way: false };
+        S.reply = null;
+        S.help = newHelp();
         go("line");
+        keepLine();
       }) : null,
     ]);
   }
@@ -2709,9 +2824,9 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
     el("span", {}, [el("strong", {}, tell("inv_ai")), el("span", { class: "sub quiet" }, tell("inv_ai_only"))]), icon("i-chev", "i chev"),
   ]);
   /** On to the form, the way for a friend without an AI. What a person's AI wrote stays in its box, and is not sent from here. */
-  function toForm() {
+  function toForm(brief = false) {
     if (sameBrowser()) return;
-    S.draft = { ...(S.draft || emptyDraft()), way: "form", said: "" };
+    S.draft = { ...(S.draft || emptyDraft()), way: "form", said: "", brief: brief === true };
     S.help = null;
     S.read = asked().ask.question;
     S.focus = S.draft.name ? null : "f-name"; // the name field takes the focus inside this tap, so the keyboard opens with the form
@@ -2729,7 +2844,7 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
   function dataFold() {
     const f = asked(), org = orgName(), isSealed = !!f && !!f.sealed || !!S.me && !!S.me.sealed, sending = S.view === "review" || S.view === "line", src = S.me || S.form, ours = helps() || !!S.help || !!S.key && limitsOf(S.key).length > 0;
     const lines = [
-      "r_more_1", "r_more_us", isSealed && "r_more_sealed", ours ? "r_more_use_ai" : "r_more_use", ours && "r_more_limits", "r_more_stats", !!f && byAi(f) && "r_more_count", "r_more_times", "r_more_date", isSealed && "r_more_result", sending && (S.help && S.help.said ? "r_more_leave_ai" : "r_more_leave"), "r_more_4",
+      "r_more_1", "r_more_us", isSealed && "r_more_sealed", ours ? "r_more_use_ai" : "r_more_use", ours && "r_more_limits", ours && "r_more_line", "r_more_stats", !!f && byAi(f) && "r_more_count", "r_more_times", "r_more_date", isSealed && "r_more_result", sending && (S.help && S.help.said ? "r_more_leave_ai" : "r_more_leave"), "r_more_4",
       store.ok() && (WECHAT ? "r_browser_wx" : "r_browser"), (WECHAT ? "r_more_2_wx" : "r_more_2") + (isSealed ? "" : "_open"), "r_more_view", "r_more_5", !!src && src.feedback && "r_more_tell", sending && "r_under16",
     ];
     return card(fold("data", tell("r_more"), el("ul", { class: "aw-points" }, [
@@ -2750,24 +2865,31 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
     if (ai) rows.push(["ask_words"]);
     if (asks(f, "dates")) rows.push(["ask_dates"]);
     const secret = rows.some((x) => x[2]), rest = secret ? rows.length > 1 && "inv_rest" : "inv_rest_all"; // who sees the other answers: said once, under them all
-    const operator = OPERATOR[zh() ? 1 : 0], time = tell(s ? "inv_need_sealed" : "inv_need");
+    const operator = OPERATOR[zh() ? 1 : 0], time = tell(s ? "inv_need_sealed" : "inv_need"), plans = f.plans || 0;
     return [
       notice(),
       top(say("inv_by", { org: person(org) }), words(f.room.title), f.ask.question ? words(f.ask.question) : null),
+      plans ? p("aw-in", el("strong", {}, tell(plans === 1 ? "inv_plan" : "inv_plans", { n: plans }))) : null,
       s && s.opened ? p("sub quiet aw-in", tell("say_late_open")) : null,
       // a person's own AI first: it hears what nobody writes on a form. The form is the way for a friend who has none
-      el("div", { class: "aw-go" }, ai && helps() ? [
-        button("btn block primary", tell("h_start"), toHelper),
+      // where plans wait for a vote, that is what somebody came for: the way to them is the first button
+      el("div", { class: "aw-go" }, plans ? [
+        button("btn block primary", tell("inv_vote"), () => toForm(true)),
+        p("sub quiet", tell("inv_need")),
+        ai && helps() ? button("btn block", tell("inv_first"), () => toHelper()) : null,
+        !ai ? null : COMPUTER ? el("a", { class: helps() ? "link" : "btn block", href: aiPage() }, tell("h_own")) : button(helps() ? "link" : "btn block", tell("h_own"), () => toAi("copy")),
+      ] : ai && helps() ? [
+        button("btn block primary", tell("h_start"), () => toHelper()),
         p("sub quiet", tell("h_start_why") + gap() + tell("inv_need")),
         COMPUTER ? el("a", { class: "btn block", href: aiPage() }, tell("h_own")) : button("btn block", tell("h_own"), () => toAi("copy")),
-        button("link", tell("h_none"), toForm),
+        button("link", tell("h_none"), () => toForm()),
       ] : ai ? [
         // where an AI takes a connector, a computer, it is added once and does the rest; on a phone the message to copy is the way that works
         COMPUTER ? el("a", { class: "btn block primary", href: aiPage() }, tell("inv_add")) : null,
         button("btn block" + (COMPUTER ? "" : " primary"), tell(COMPUTER ? "inv_paste" : "inv_ai"), () => toAi("copy")),
         p("sub quiet", COMPUTER ? tell("inv_add_why") : tell("inv_ai_why") + gap() + time),
-        button("link", tell("inv_go"), toForm),
-      ] : [button("btn block primary", tell("inv_go_only"), toForm), p("sub quiet", time)]),
+        button("link", tell("inv_go"), () => toForm()),
+      ] : [button("btn block primary", tell("inv_go_only"), () => toForm()), p("sub quiet", time)]),
       card([fold("asks", tell("inv_who"), [
         el("ol", { class: "aw-asks", role: "list" }, rows.map(([title, sub, tag]) =>
           el("li", {}, [
@@ -2938,15 +3060,15 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
     function sync() {
       const need = missing(d, f, me);
       go2.setAttribute("aria-disabled", String(!!need || S.busy));
-      label.textContent = tell(need === "a_need_name" ? "l_need_name" : need || (me ? "r_update" : "l_send"));
+      label.textContent = tell(need === "a_need_name" ? "l_need_name" : need || "l_send"); // also for a changed line: a played friend read "Update my answer" and left, with an allergy unsent
     }
     const { inputs, name, nameNote, nameFits, budget, dates } = askParts(sync, true), when = dates(true);
     name.setAttribute("placeholder", tell("l_name_ph"));
-    const note = p("note error", "", { role: "alert", id: "said-note" }), amount = p("note error", tell("l_amount"), { role: "status" });
+    const note = p("note error", "", { role: "alert", id: "said-note" }), amount = p("note error", tell(s ? "l_amount" : "h_amount"), { role: "status" });
     const paint = () => {
       note.hidden = !S.wrong;
       note.textContent = S.wrong ? tell(S.wrong) : "";
-      amount.hidden = !(s && holdsAmount(d.said));
+      amount.hidden = !((s || S.help) && holdsAmount(d.said));
     };
     /** @type {HTMLTextAreaElement | null} */
     let box = null;
@@ -2956,6 +3078,7 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
       const typed = box;
       typed.addEventListener("input", () => {
         d.said = S.pasted = typed.value;
+        keepLine();
         S.wrong = "";
         paint();
         sync();
@@ -2965,7 +3088,9 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
     /** The changed words, as they can be sent. False when they can't. */
     function settled() {
       const { text, parts } = tidyLine(d.said);
-      S.wrong = parts > 1 || text.length > LINE ? "p_long" : badText(text) ? "w_bad" : "";
+      // an empty box sends nothing: a played daughter wrote why she can't come on weekdays for our AI, went on by hand, tapped "send", and nobody ever read it
+      const nothing = !text && (S.typed || (me && !(me.me.said || "").trim()));
+      S.wrong = parts > 1 || text.length > LINE ? "p_long" : badText(text) ? "w_bad" : nothing ? (S.typed ? "l_empty_typed" : "l_empty") : "";
       if (S.wrong) {
         S.editing = true;
         S.focus = "f-said";
@@ -2985,19 +3110,27 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
     const { said: _, ...rest } = d, kept = [asks(f, "budget") && hasNumber(d) ? line(tell("r_budget"), tell("r_upto", { amt: money(d.budget, f.ask.currency) })) : null, ...wordLines({ ...rest, dates: null }, null)].filter(Boolean);
     return [
       back(me ? "home" : S.help ? "here" : "ai"),
-      top(null, tell("l_title")), problem("form"), problem("review"),
+      top(null, tell("l_title"), tell("l_unsent")), problem("form"), problem("review"),
+      S.reply ? el("section", { class: "aw-said" }, [el("p", { class: "rv-who" }, person(S.reply.name)), bubble(words(S.reply.text))]) : null,
       el("section", { class: "aw-said mine aw-hero" }, [
         box || bubble(d.said, "mine"), note, amount,
         el("div", { class: "aw-by" }, [
           el("label", { class: "aw-from" }, [el("span", { class: "sub quiet" }, tell("l_from")), name]),
-          button("link sub", tell(S.editing ? "l_done" : "l_edit"), () => {
-            if (!S.editing) S.editing = true;
-            else if (!d.said.trim() || !settled()) return;
-            S.focus = S.editing ? "f-said" : "edit";
+          S.editing ? null : button("link sub", tell("l_edit"), () => { // while the box is open, the button that sends is the only way on
+            S.editing = true;
+            S.focus = "f-said";
             render();
           }, { id: "edit" }),
         ]), nameNote,
       ]),
+      // told to our AI is not told to the group: it is shown to the one who wrote it, and goes into the line only at their tap
+      S.editing && S.typed && !d.said.includes(S.typed) ? el("section", { class: "card aw-form aw-typed" }, [p("sub quiet", tell("l_typed")), p("", S.typed), button("btn block", tell("l_typed_use"), () => {
+        d.said = S.pasted = d.said.trim() ? d.said.trim() + (zh() ? "" : " ") + S.typed : S.typed;
+        S.typed = "";
+        S.focus = "f-said";
+        keepLine();
+        render();
+      }, { id: "use-typed" })]) : null,
       helperNotes(),
       when.length ? el("section", { class: "card aw-form" }, when) : null, budget,
       kept.length ? section(tell("l_kept"), card([el("dl", { class: "aw-dl" }, kept), button("link sub", tell("l_kept_edit"), () => go("answer"), { id: "kept-edit" })], "aw-form")) : null,
@@ -3125,7 +3258,7 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
       inputs.budget.addEventListener("focus", () => /** @type {HTMLElement} */ (budget).scrollIntoView({ block: "start" }));
     } else if (asks(f, "budget") && !last) {
       budget = el("section", { class: "card aw-form" }, [
-        el("h2", { class: "aw-ask" }, [el("strong", {}, tell("bo_label")), el("span", { class: "sub quiet" }, tell("optional"))]), p("sub quiet", tell("bo_seen")),
+        el("h2", { class: "aw-ask" }, [el("strong", {}, tell("bo_label")), el("span", { class: "sub quiet" }, tell("optional"))]), p("sub quiet", tell((me ? me.options.length : f.plans) ? "bo_seen_vote" : "bo_seen")),
         el("label", { class: "aw-amount" }, [el("span", {}, tell("b_upto")), amountInput(tell("bo_label")), el("span", { class: "quiet" }, cur)]), echo,
       ]);
     }
@@ -3163,11 +3296,12 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
   }
 
   function vAnswer() {
-    const f = asked(), d = S.draft, me = S.me, s = f.sealed, go2 = button("btn block primary", "", submit);
+    const f = asked(), d = S.draft, me = S.me, s = f.sealed, brief = d.brief && !me && !s && !!f.plans, see = el("span"), go2 = brief ? slow("btn block primary", see, submit) : button("btn block primary", "", submit);
     function sync() {
       const need = missing(d, f, me);
       go2.setAttribute("aria-disabled", String(!!need));
-      go2.textContent = tell(need || "a_next");
+      if (brief) see.textContent = tell(need || "a_see");
+      else go2.textContent = tell(need || "a_next");
     }
     const { inputs, input, name, nameNote, nameFits, budget, dates } = askParts(sync);
 
@@ -3217,6 +3351,7 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
       const need = missing(d, f, me);
       if (need) return void (need === "a_need_name" ? name : need === "a_need_budget" || need === "b_whole" ? inputs.budget : null)?.focus();
       if (!nameFits()) return;
+      if (brief) return void send();
       const wrong = ["offer", "must", "avoid", "wish"].find((k) => inputs[k] && badText(d[k].trim()));
       if (wrong) {
         S.textError = wrong;
@@ -3226,6 +3361,18 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
       if (!sameBrowser()) go("review");
     }
     sync();
+    // to the plans with a name: what is sent stands on this one screen, and everything else can be said beside a plan
+    if (brief) return [
+      back("invite"),
+      top(null, words(f.room.title)),
+      problem("form") || problem("review"),
+      el("section", { class: "card aw-form" }, [el("div", { class: "field" }, [el("label", { for: "f-name" }, el("strong", {}, tell("a_name"))), name]), nameNote, p("sub quiet", tell("a_only_name"))]),
+      el("div", { class: "aw-go" }, [store.ok() ? null : p("sub", tell("r_browser_no")), go2, button("link", tell("a_say_first"), () => {
+        d.brief = false; // the same screen with all of it: one step back leads to the invitation
+        render();
+      })]),
+      p("aw-in note quiet", tell("r_seen")), ...sending(d, f), dataFold(),
+    ];
     return [
       back(me ? "home" : "invite"),
       top(null, words(f.room.title), f.ask.question && f.ask.question !== S.read ? words(f.ask.question) : null), // as it was read on the screen before, unless it has changed since
@@ -3254,12 +3401,17 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
       !dates || !a.dates ? null : line(tell("r_dates"), a.dates === "part" ? (a.days.length ? tell("r_dates_part", { days: daysText(a.days) }) : tell("dt_part")) : tell(a.dates === "yes" ? "r_dates_yes" : "r_dates_no", { dates: when })),
     ];
   }
+  /** Under the last button: how long it is kept, and what sending it agrees to. @param {any} d @param {any} f */
+  const sending = (d, f) => [el("div", { class: "aw-in note quiet" }, [
+    p("", [say("r_kept", { date: dayText(f.kept) }), hasNumber(d) && f.sealed && !f.sealed.opened ? gap() + tell("r_kept_result") : null]),
+    TERMS && PRIVACY ? p("", [tell("r_legal"), " ", el("a", { href: TERMS }, tell("terms")), " · ", el("a", { href: PRIVACY }, tell("privacy"))]) : p("", tell("r_age")),
+  ])];
   function vReview() {
     const f = asked(), d = S.draft, s = f.sealed, cur = s ? s.currency : f.ask.currency, isPrivate = asks(f, "limit_private");
     const limit = hasNumber(d) ? tell("r_upto", { amt: money(d.budget, cur) }) : tell(d.back ? "r_back" : "r_notgiven");
     // what giving none or taking one back does stands beside the field, where it is chosen. Who can read a number and what the range shows of it stands here
     const note = hasNumber(d) && s ? tell(s.opened ? "r_private_note_late" : s.size === "three" ? "r_private_note_3" : "r_private_note") : "";
-    const last = s && theirSay(s, "say_last"), agree = TERMS && PRIVACY;
+    const last = s && theirSay(s, "say_last");
     return [
       back("answer"),
       top(null, tell("r_title")),
@@ -3273,10 +3425,7 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
         last ? p("sub", last) : null, store.ok() ? null : p("sub", tell("r_browser_no")),
         slow("btn block primary", tell(S.me ? "r_update" : "r_send"), send),
       ]),
-      el("div", { class: "aw-in note quiet" }, [
-        p("", [say("r_kept", { date: dayText(f.kept) }), hasNumber(d) && s && !s.opened ? gap() + tell("r_kept_result") : null]),
-        agree ? p("", [tell("r_legal"), " ", el("a", { href: TERMS }, tell("terms")), " · ", el("a", { href: PRIVACY }, tell("privacy"))]) : p("", tell("r_age")),
-      ]),
+      ...sending(d, f),
       dataFold(),
     ];
   }
@@ -3430,6 +3579,10 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
       const under = mine === "yes" || mine === "no" ? "v_change" : "v_free";
       box.push(problem("vote-" + o.id), said.has(under) ? null : p("sub quiet", tell(under)));
       said.add(under);
+      // a no alone leaves the organizer guessing. One tap says what would turn it, in a line that is shown before it goes
+      if (mine === "no" && S.why === o.id && !o.votes_private && m.ask && m.me.can_change && byAi(asked())) box.push(ifs(o));
+      // a yes that hides a condition settles a plan somebody can't keep (a played daughter said yes to weekdays she does not have)
+      if (mine === "yes" && S.yes === o.id && !o.votes_private && m.ask && m.me.can_change && byAi(asked())) box.push(button("link sub", tell("v_yes_if"), () => toReply(null)));
       more.push(el("div", { class: "aw-vote" }, box));
     } else if (votable) {
       more.push(el("p", { class: "aw-any" }, [over || waits ? el("span", { class: "sub quiet" }, tell(over ? "o_novote" : "o_votes_wait")) : null, button("link sub", tell("o_anyway"), () => {
@@ -3446,6 +3599,60 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
       price: isNum(o.price) ? priceText(o.price, o.currency || "") : "", label: !waits && (isNum(o.price) || o.check === "over") ? checkWords(o) : "", over,
       votes: v ? [group("v_yes_list", v.yes), group("v_no_list", v.no), group("v_abstain_list", v.abstain)] : [], more,
     });
+  }
+  /**
+   * Which "no" is asked what would make it a yes: the one just given; and for somebody who comes back with nothing left to vote on, the one on the plan that most
+   * others want, until their line speaks of it (the organizer's group is sent back here for it: link_words.ts WHY_NO_MESSAGE). @param {any} m
+   */
+  function whyFor(m) {
+    if (S.why || m.decided || m.options.some((/** @type {any} */ o) => o.ask_vote && !o.my_vote)) return S.why;
+    const yes = (/** @type {any} */ o) => (o.tally && isNum(o.tally.yes) ? o.tally.yes : 0);
+    const no = m.options.filter((/** @type {any} */ o) => o.my_vote === "no" && yes(o) > 0 && !(m.me.said || "").includes(clean(o.title || ""))).sort((/** @type {any} */ a, /** @type {any} */ b) => yes(b) - yes(a) || b.id - a.id);
+    return no.length ? no[0].id : 0;
+  }
+  /** ...and for somebody who comes back, that question first on the page: among the plans a played daughter, sent here to answer it, did not find it. */
+  function whyCard() {
+    const m = S.me, o = S.why ? null : m.options.find((/** @type {any} */ x) => x.id === whyFor(m));
+    return o && !o.votes_private && m.ask && m.me.can_change && byAi(asked()) ? card([p("", tell("v_if_top", { what: clean(o.title || ""), n: o.tally.yes })), ifs(o)], "aw-form aw-why") : null;
+  }
+  /**
+   * What a plan asks of people, piece by piece, as its own words divide it: "which part has to go" is one tap. A played friend's line said "without one part of it",
+   * and nobody could tell which: they waited three rounds for that alone. @param {any} o
+   */
+  const partsOf = (o) => {
+    const all = clean(o.details || "").split(/[，；。、！？]|[,;.!?](?=\s|$)/).map((/** @type {string} */ x) => x.trim()).filter((/** @type {string} */ x) => x.length > 1 && x.length <= 60);
+    return all.filter((/** @type {string} */ x, /** @type {number} */ i) => all.indexOf(x) === i).slice(0, 8);
+  };
+  /** Under a fresh no: what would make it a yes. The line stands beside what this person has said already. @param {any} o */
+  function ifs(o) {
+    const what = clean(o.title || ""), dated = !!o.starts_at || !!(S.me.ask && S.me.ask.dates);
+    const start = (/** @type {string} */ key, part = "") => {
+      S.part = 0;
+      toMyLine(null);
+      const add = tell(key, { what, part }), had = S.draft.said.trim();
+      if (had.includes(add)) return;
+      S.draft.said = had ? had + (zh() ? "" : " ") + add : add;
+      S.editing = false;
+      S.focus = null;
+      render();
+    };
+    const parts = partsOf(o), which = () => {
+      if (parts.length < 2) return toReply(null); // nothing to pick from: their own words say which
+      S.part = o.id;
+      S.focus = "part-" + o.id;
+      render();
+    };
+    if (S.part === o.id && parts.length > 1) {
+      return el("div", { class: "aw-if" }, [p("sub", tell("v_if_which"), { tabindex: "-1", id: "part-" + o.id }), el("div", { class: "aw-chips", role: "group", "aria-label": tell("v_if_which") }, [
+        ...parts.map((/** @type {string} */ x) => button("aw-chip", x, () => start("v_if_t_part", x))), button("aw-chip", tell("v_if_own"), () => toReply(null))])]);
+    }
+    return el("div", { class: "aw-if" }, [p("sub", tell("v_if")), el("div", { class: "aw-chips", role: "group", "aria-label": tell("v_if") }, [
+      isNum(o.price) || o.price_in_words ? button("aw-chip", tell("v_if_cost"), () => start("v_if_t_cost")) : null,
+      dated ? button("aw-chip", tell("v_if_when"), () => start("v_if_t_when")) : null,
+      button("aw-chip", tell("v_if_part"), which),
+      button("aw-chip", tell("v_if_what"), () => start("v_if_t_what")),
+      button("aw-chip", tell("v_if_own"), () => toReply(null)),
+    ])]);
   }
   /** Before there is any plan: what everybody wrote, as a message for the reader's own AI, to look for one. What it finds goes into the group's chat by hand. */
   function askPlan() {
@@ -3490,15 +3697,48 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
     if (!all.length && m.room.status !== "open") return null;
     // the filled button is the topmost one that still waits for them
     const first = store.ok() || !S.fresh ? all.find((/** @type {any} */ o) => o.ask_vote && !o.my_vote) || null : null, said = new Set();
-    return section(tell(collecting ? "o_sofar" : "o_title"), [askMine(), card(all.length ? el("ol", { class: "rv-opts", role: "list" }, all.map((/** @type {any} */ o) => optionNode(o, first, said))) : p("sub quiet", tell("o_none")), "rv-fig")]);
+    // a new plan stands alone: the ones from before, which they have voted on already, wait behind one line, so that nobody takes one for the other
+    const fresh = all.filter((/** @type {any} */ o) => o.ask_vote && !o.my_vote), oldest = Math.min(...fresh.map((/** @type {any} */ o) => o.id)), before = m.decided ? [] : all.filter((/** @type {any} */ o) => o.my_vote && whyFor(m) !== o.id && S.yes !== o.id && (o.earlier || o.id < oldest && fresh.length));
+    const every = fresh.length && all.filter((/** @type {any} */ o) => o.ask_vote && !before.includes(o)).length > 1 ? p("sub quiet aw-in", tell("o_every")) : null;
+    if (before.length && before.length < all.length) {
+      const now = all.filter((/** @type {any} */ o) => !before.includes(o)), list = (/** @type {any[]} */ os) => el("ol", { class: "rv-opts", role: "list" }, os.map((o) => optionNode(o, first, said)));
+      return section(tell("o_title"), [every, card(list(now)), card(fold("before", tell("o_before", { n: before.length }), list(before)), "list"), askMine()]);
+    }
+    return section(tell(collecting ? "o_sofar" : "o_title"), [every, card(all.length ? el("ol", { class: "rv-opts", role: "list" }, all.map((/** @type {any} */ o) => optionNode(o, first, said))) : p("sub quiet", tell("o_none")), "rv-fig"), askMine()]);
   }
 
+  /** What the organizer wrote after this person's last words: first on the page, with the way to answer it. */
+  function noteCard() {
+    const m = S.me, notes = (m.notes || []).filter((/** @type {any} */ n) => n.waits), note = notes[0], can = m.me.can_change && m.ask && byAi(asked());
+    return note ? section(tell("n_title", { org: orgName() }), el("div", { class: "aw-asks" }, [
+      ...notes.slice().reverse().map((/** @type {any} */ n) => bubble(words(n.text))), can ? button("btn block primary", tell("n_reply"), () => toReply(note), { id: "reply" }) : null,
+    ])) : null;
+  }
+  /** To our AI, and where it is not there to the line itself, with the question above it. @param {any} note */
+  const toReply = (note) => (helps() ? toHelper(note) : toMyLine(note));
+  /** A person's own line, to write in by hand: the form would take the line away from whoever has sent one. @param {any} note */
+  function toMyLine(note, along = false) {
+    S.draft = { ...draftOf(S.me), way: "ai" };
+    S.typed = S.help ? S.help.said.trim() : "";
+    if (along) { // "use my words as they are": they stand in the box, beside what the group reads now, and nothing is sent yet
+      S.draft.said = [S.draft.said.trim(), S.typed].filter(Boolean).join(zh() ? "" : " ");
+      S.typed = "";
+    }
+    S.help = null;
+    S.reply = note;
+    S.wrong = "";
+    go("line");
+    S.editing = true;
+    S.focus = "f-said";
+    render();
+  }
   /** What people wrote, with their names: shown to a person who is in. */
   function saidCard() {
     const m = S.me, d = m.dates_line, dates = m.ask && m.ask.dates;
     // one person's dates are no news to that person
     const when = dates && d && d.of > (m.me.dates ? 1 : 0) ? p("aw-in note quiet", d.can_all === d.of ? tell(d.of === 1 ? "dates_all_1" : "dates_all", { dates: datesText(dates), n: d.of }) : tell("dates_some", { dates: datesText(dates), k: d.can_all, n: d.of })) : null;
-    if (!m.words) return when;
+    const read = (m.notes || []).filter((/** @type {any} */ n) => !n.waits).map((/** @type {any} */ n) => el("li", { class: "aw-said" }, [el("p", { class: "rv-who" }, person(n.name)), bubble(words(n.text))]));
+    if (!m.words) return read.length ? section(tell("said_title"), [el("ul", { class: "aw-talk", role: "list" }, read), when]) : when;
     const row = (/** @type {string} */ key, /** @type {string | null} */ text) => (text ? p("", [key ? tell(key) + (zh() ? "：" : " ") : null, words(text)]) : null);
     // their own words stand in their own line and under "Your answer" already. What an AI of theirs added stands only here
     const known = (/** @type {any} */ x) => x.name === m.me.name && !x.other && ["said", "offer", "must", "avoid", "wish"].every((k) => (x[k] || "") === (m.me[k] || ""));
@@ -3506,6 +3746,7 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
       const more = [row("r_offer", x.offer), row("w_must", x.must), row("w_avoid", x.avoid), row("w_wish", x.wish), row("", x.other)].filter(Boolean);
       return el("li", { class: "aw-said" }, [el("p", { class: "rv-who" }, person(x.name)), x.said ? bubble(x.said) : null, more.length ? bubble(more, "rv-lines") : null]);
     });
+    rows.push(...read);
     return rows.length ? section(tell("said_title"), [el("ul", { class: "aw-talk", role: "list" }, rows), when]) : when;
   }
   /** The reader's own line, first on their page, as the group reads it. */
@@ -3513,7 +3754,7 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
     const m = S.me;
     return m.me.said ? el("section", { class: "aw-said mine" }, [
       bubble(m.me.said, "mine"),
-      el("div", { class: "aw-by" }, [person(m.me.name), m.me.can_change && m.ask && byAi(m) ? button("link sub", tell("l_new"), () => (helps() ? toHelper() : toAi("paste"))) : null]),
+      el("div", { class: "aw-by" }, [person(m.me.name), m.me.can_change && m.ask && byAi(m) ? helps() ? button("btn aw-soft", tell("h_more"), () => toHelper(), { id: "more" }) : button("link sub", tell("l_new"), () => toAi("paste")) : null]),
     ]) : null;
   }
 
@@ -3521,7 +3762,7 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
 
   /** Whether this is a moment to ask, once in this browser. The server says whether anybody reads it (`feedback`). */
   function askHow() {
-    const m = S.me, place = m.decided ? "decided" : S.fresh ? "answer" : "";
+    const m = S.me, place = m.decided ? "decided" : S.fresh && !S.why && !m.options.some((/** @type {any} */ o) => o.ask_vote && !o.my_vote) ? "answer" : ""; // not between a "no" and its reason: a played friend typed the reason here, where the group never reads it
     if (!m.feedback) S.tell = null;
     else if (place && !(S.tell && S.tell.place === place) && !store.told(m.room.ref, place)) {
       S.tell = { place, mood: "", text: "", step: "ask", wrong: false };
@@ -3641,6 +3882,7 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
   /** A change of an answer: on the screen it was sent from. @param {string} [focus] */
   function toChange(focus) {
     S.draft = draftOf(S.me);
+    S.help = S.reply = null;
     S.focus = focus || null;
     S.editing = false;
     S.wrong = "";
@@ -3657,7 +3899,7 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
     // a browser that keeps nothing: the one thing to do stands right under the headline
     const urgent = S.fresh && !store.ok(), link = S.fresh ? linkCard() : null;
     return [
-      notice(), head, problem("home"), datesMoved(),
+      notice(), head, problem("home"), noteCard(), whyCard(), datesMoved(),
       el("div", { class: "cols" }, [
         el("div", { class: "aw-col" }, [urgent ? link : null, myLine(), m.decided ? [options, howCard(), limitsCard(), budgets] : S.fits ? [options, limitsCard(), budgets] : [budgets, options, limitsCard()], saidCard(), askPlan(), m.decided ? null : howCard()]),
         el("div", { class: "aw-col" }, [urgent ? null : link, mineCard(), p("aw-in note quiet", report()), dataFold()]),
@@ -3731,8 +3973,9 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
         keepLimits(S.key, S.help.keep);
         checkPlans();
       }
-      S.draft = S.help = null;
+      S.draft = S.help = S.reply = null;
       S.pasted = "";
+      dropLine();
       return go("home", true);
     }
     // what the form of now asks, when it is not the one this person saw
@@ -3836,6 +4079,9 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
     if (!out) return;
     take(out);
     S.recheck = S.recheck.filter((/** @type {number} */ id) => id !== o.id);
+    S.why = choice === "no" ? o.id : S.why === o.id ? 0 : S.why;
+    S.yes = choice === "yes" ? o.id : 0;
+    S.part = 0;
     S.fresh = false;
     S.notice = null;
     S.focus = "mine-" + o.id; // the words "Your vote: yes" take the focus, so that a screen reader says them
@@ -3844,6 +4090,7 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
   /** This browser forgets the person, and the group with the last of them. @param {string} ref */
   function forget(ref) {
     store.drop(ref, S.key);
+    dropLine();
     keepLimits(S.key, []);
     if (!store.keys(ref).length) store.setTold(ref, "");
   }
@@ -3904,7 +4151,7 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
    * counted. Nothing that anybody typed. A link that somebody opens from a chat has none of it, also when "#ai" is in its address.
    * @param {string} view
    */
-  const here = (view) => ({ view, as: S.me ? "change" : S.asOther ? "other" : "new", counted: S.counted === true, steps: S.demo ? [...S.demo.steps] : [] });
+  const here = (view) => ({ view, as: S.me ? "change" : S.asOther ? "other" : "new", counted: S.counted === true, steps: S.demo ? [...S.demo.steps] : [], ours: !!S.help && (view === "here" || view === "line"), reply: S.reply ? S.reply.id : 0 });
   /** Writes that down again on the same screen. */
   function keep() {
     try {
@@ -4020,6 +4267,7 @@ p.aw-fit, .aw-fit > p:first-child { display: flex; align-items: center; gap: var
     again = null;
     if (!was || (was.as === "change") !== !!S.me || !byAi(asked()) || S.me && !S.me.me.can_change) return false;
     S.counted = was.counted === true;
+    if (helperBack(was)) return true;
     S.draft = { ...(S.me ? draftOf(S.me) : emptyDraft()), way: "ai" };
     S.step = "paste";
     go("ai", true);

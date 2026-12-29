@@ -24,7 +24,7 @@
   fetches PROD_API_BASE, script-src admits nothing but the hashed script, and a loopback origin can only reach the
   visitor's own machine, so it is no channel to send anything off it.
 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WWmpQHN6AREjE2ajaGqqbcmrVgZbPipEdzWS0tAM4lc='; style-src 'sha256-z5GEXUyCLXjkFx3v1J/C80wX91FGvS7AkKK5r7uTPrY='; img-src data: 'self'; connect-src https://zufosnvjijhqeepvawhi.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x6oW5OcJnY/lNHto1zHEpVmnraq84AS5npy/w5w8KOU='; style-src 'sha256-z5GEXUyCLXjkFx3v1J/C80wX91FGvS7AkKK5r7uTPrY='; img-src data: 'self'; connect-src https://zufosnvjijhqeepvawhi.supabase.co http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
@@ -2575,6 +2575,17 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     connectBack.hidden = !returning;
     joinedLine.hidden = true;
     $("keep-link").hidden = $("no-ai-start").hidden = $("no-ai-line").hidden = returning;
+    // 0.13.1: whoever came by a friend's invite answers on its page. The copied message is for somebody who starts a group: a friend had nowhere to put its reply
+    const friend = inviteCode !== null && answerHere;
+    for (const [id, key] of [["no-ai-line", friend ? "cant_2_page" : "cant_2"], ["no-ai-start", friend ? "cant_go_page" : "cant_go"]]) {
+      $(id).dataset.t = "land." + key;
+      $(id).textContent = landText(key);
+    }
+    if (friend) { // the way that always works stands first, and open
+      const fold = /** @type {HTMLDetailsElement} */ ($("cant").querySelector("details")), go = /** @type {HTMLElement} */ ($("no-ai-start").parentElement);
+      fold.open = true;
+      /** @type {HTMLElement} */ (fold.querySelector("div")).prepend($("no-ai-line"), go);
+    }
     $("in-history").hidden = !returning; // a new one has read it under the sign-up
     $("status-privacy").hidden = !returning; // said of a link that was pasted here; a new one comes from Rendezvous itself
     returningEntry.hidden = true;
@@ -2714,7 +2725,11 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
     $("link-text").textContent = landText("ln_text", { title: linkName.value.trim().replace(/[\u201c\u201d"「」\s]+/g, " ").trim() || landText("ln_what") });
   }
   linkName.addEventListener("input", drawPaste);
-  $("no-ai-start").addEventListener("click", () => { drawPaste(); showView("link"); });
+  $("no-ai-start").addEventListener("click", () => {
+    if (inviteCode !== null && answerHere) return void location.assign("answer.html?invite=" + encodeURIComponent(inviteCode));
+    drawPaste();
+    showView("link");
+  });
   $("link-back-btn").addEventListener("click", () => showView("connect"));
 
   // The returning view: in from the sign-up view only, out with Back.
@@ -3752,6 +3767,8 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
       cant_1: "Claude’s free plan takes one custom connector. On a Team or Enterprise plan, only an owner can add one, and everyone there then has it. So don’t ask them to add your personal link: use an account of your own.",
       cant_hand: "Add it to Claude by hand",
       cant_2: "No connector at all? Copy one message into your AI instead.",
+      cant_2_page: "No connector? Answer on the web page. Nothing to connect.",
+      cant_go_page: "Answer on the web page",
       cant_go: "Use copy and paste",
       keep_h: "Keep a copy of my link",
       ln_t: "Use copy and paste",
@@ -3901,6 +3918,8 @@ dialog .prose, dialog .rows p { font-size: var(--fs-body); line-height: var(--lh
       cant_1: "Claude 免费版只能加一个自定义连接器。Team 和 Enterprise 版要由管理员来加，加上以后整个组织都能用到。所以别让管理员加你的专属链接，换你自己的个人账号来加。",
       cant_hand: "手动加到 Claude",
       cant_2: "实在连不上，复制一段话给你的 AI 也行。",
+      cant_2_page: "连不上也没关系，直接在网页上回答就行。",
+      cant_go_page: "在网页上回答",
       cant_go: "用复制粘贴",
       keep_h: "留一份我的专属链接",
       ln_t: "用复制粘贴",
